@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:portfolio/pages/web_ux/widgets/section_header.dart';
+import 'package:portfolio/pages/web_ux/widgets/skill_card.dart';
+import 'package:portfolio/providers/portfolio_providers.dart';
+import 'package:portfolio/utils/breakpoints.dart';
+
+/// "Technical Expertise": skill categories in a masonry grid.
+class SkillsSection extends ConsumerWidget {
+  const SkillsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final skills = ref.watch(skillsProvider);
+    final isMobile = context.isMobile;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.sectionSpacing),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          const SectionHeader(title: 'Technical Expertise'),
+          const SizedBox(height: 40),
+          StaggeredGrid.count(
+            crossAxisCount: isMobile ? 1 : 2,
+            mainAxisSpacing: 20,
+            crossAxisSpacing: 20,
+            children: [for (final category in skills) SkillCard(category: category, isMobile: isMobile)],
+          ),
+        ],
+      ),
+    );
+  }
+}
