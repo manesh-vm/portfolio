@@ -36,11 +36,12 @@ class ProjectsSection extends ConsumerWidget {
             ),
           ),
           if (canExpand)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 50),
+            Padding(
+              padding: EdgeInsets.only(top: context.isMobile ? 28 : 50),
+              child: Center(
                 child: _ExpandButton(
                   isExpanded: isExpanded,
+                  fullWidth: context.isMobile,
                   onPressed: ref.read(projectsExpandedProvider.notifier).toggle,
                 ),
               ),
@@ -52,18 +53,23 @@ class ProjectsSection extends ConsumerWidget {
 }
 
 class _ExpandButton extends StatelessWidget {
-  const _ExpandButton({required this.isExpanded, required this.onPressed});
+  const _ExpandButton({required this.isExpanded, required this.onPressed, this.fullWidth = false});
 
   final bool isExpanded;
   final VoidCallback onPressed;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      style: ElevatedButton.styleFrom(padding: const .fromLTRB(20, 12, 12, 12)),
+      style: ElevatedButton.styleFrom(
+        padding: const .fromLTRB(20, 12, 12, 12),
+        minimumSize: fullWidth ? const Size.fromHeight(52) : null,
+      ),
       onPressed: onPressed,
       child: Row(
-        mainAxisSize: .min,
+        mainAxisSize: fullWidth ? .max : .min,
+        mainAxisAlignment: .center,
         spacing: 8,
         children: [
           Text(isExpanded ? 'Collapse' : 'Expand'),

@@ -51,7 +51,7 @@ class MobileStatusBar extends StatelessWidget {
                     builder: (context, time, _) {
                       return Text(
                         DateFormat('hh:mm').format(time),
-                        style: const TextStyle(fontSize: 16, color: Colors.white),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
                       );
                     },
                   ),

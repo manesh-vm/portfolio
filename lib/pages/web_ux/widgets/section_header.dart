@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:portfolio/utils/breakpoints.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -15,12 +16,12 @@ class SectionHeader extends StatelessWidget {
           Text(
             title,
             style: GoogleFonts.inter(
-              fontSize: MediaQuery.of(context).size.width < 600 ? 22 : 28,
+              fontSize: context.isMobile ? 22 : 28,
               color: const Color(0xFFCCD6F6),
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 20),
+          SizedBox(width: context.isMobile ? 14 : 20),
           const Expanded(child: Divider(color: Color(0xFF233554), thickness: 1)),
         ],
       ),

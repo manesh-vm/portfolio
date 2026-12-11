@@ -11,8 +11,8 @@ class SkillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: isMobile ? double.infinity : 350,
-      padding: const EdgeInsets.all(25),
+      width: double.infinity,
+      padding: EdgeInsets.all(isMobile ? 20 : 25),
       decoration: BoxDecoration(color: const Color(0xFF112240), borderRadius: BorderRadius.circular(8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

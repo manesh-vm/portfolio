@@ -23,12 +23,15 @@ class HeroSection extends ConsumerWidget {
     final photoLabel = 'Photo of ${profile.name}';
     final details = _HeroDetails(profile: profile, onContact: onContact);
 
+    // Side-by-side from large tablets up; stacked on phones and narrow tablets.
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+
     return Padding(
       padding: EdgeInsets.only(
-        top: context.isDesktop ? 100 : 40,
-        bottom: context.isDesktop ? 200 : (context.isMobile ? 80 : 120),
+        top: context.isDesktop ? 100 : (context.isMobile ? 28 : 40),
+        bottom: context.isDesktop ? 200 : (context.isMobile ? 64 : 120),
       ),
-      child: context.isDesktop
+      child: wide
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -36,7 +39,9 @@ class HeroSection extends ConsumerWidget {
                 const SizedBox(width: 48),
                 Expanded(
                   flex: 1,
-                  child: Center(child: ProfilePhoto(size: 260, semanticLabel: photoLabel)),
+                  child: Center(
+                    child: ProfilePhoto(size: context.isDesktop ? 260 : 200, semanticLabel: photoLabel),
+                  ),
                 ),
               ],
             )
@@ -83,35 +88,27 @@ class _HeroDetails extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Text(profile.tagline, style: textTheme.bodyLarge?.copyWith(fontSize: isMobile ? 17 : 20, height: 1.5)),
         ),
-        const SizedBox(height: 36),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ElevatedButton.icon(
-              onPressed: () => openResume(profile, source: 'hero'),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: const Text('View Resume'),
-              style: ElevatedButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        SizedBox(height: isMobile ? 28 : 36),
+        if (isMobile)
+          _MobileActions(profile: profile, onContact: onContact)
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _ResumeButton(profile: profile),
+              ContactButton(icon: Icons.email_outlined, label: 'Get in touch', onPressed: onContact),
+              // Kept together so they wrap as a pair on narrow screens.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ProfileLink(icon: Icons.link_rounded, label: 'LinkedIn', url: profile.linkedin),
+                  _ProfileLink(icon: Icons.code_rounded, label: 'GitHub', url: profile.github),
+                ],
               ),
-            ),
-            ContactButton(icon: Icons.email_outlined, label: 'Get in touch', onPressed: onContact),
-            // Kept together so they wrap as a pair on narrow screens.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _ProfileLink(icon: Icons.link_rounded, label: 'LinkedIn', url: profile.linkedin),
-                _ProfileLink(icon: Icons.code_rounded, label: 'GitHub', url: profile.github),
-              ],
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
@@ -171,6 +168,63 @@ class _ProfileLink extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         textStyle: const TextStyle(fontSize: 15),
       ),
+    );
+  }
+}
+
+/// Primary call to action.
+class _ResumeButton extends StatelessWidget {
+  const _ResumeButton({required this.profile, this.expanded = false});
+
+  final Profile profile;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = ElevatedButton.icon(
+      onPressed: () => openResume(profile, source: 'hero'),
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+      label: const Text('View Resume'),
+      style: ElevatedButton.styleFrom(
+        foregroundColor: AppColors.navy,
+        backgroundColor: Colors.white,
+        padding: EdgeInsets.symmetric(horizontal: 30, vertical: expanded ? 16 : 20),
+        minimumSize: expanded ? const Size.fromHeight(52) : null,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    );
+    return expanded ? SizedBox(width: double.infinity, child: button) : button;
+  }
+}
+
+/// Phone layout: full-width stacked CTAs with the profile links below.
+class _MobileActions extends StatelessWidget {
+  const _MobileActions({required this.profile, required this.onContact});
+
+  final Profile profile;
+  final VoidCallback onContact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ResumeButton(profile: profile, expanded: true),
+        const SizedBox(height: 12),
+        ContactButton(icon: Icons.email_outlined, label: 'Get in touch', onPressed: onContact, expanded: true),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _ProfileLink(icon: Icons.link_rounded, label: 'LinkedIn', url: profile.linkedin),
+            ),
+            Expanded(
+              child: _ProfileLink(icon: Icons.code_rounded, label: 'GitHub', url: profile.github),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

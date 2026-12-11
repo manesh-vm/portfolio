@@ -9,11 +9,10 @@ import 'package:portfolio/widgets/logo.dart';
 
 /// Sticky top bar: inline nav links on desktop, a menu button on smaller screens.
 class WebAppBar extends StatelessWidget {
-  const WebAppBar({super.key, required this.onNavigate, required this.onLogoTap, required this.onMenuTap});
+  const WebAppBar({super.key, required this.onNavigate, required this.onLogoTap});
 
   final OnNavigateToSection onNavigate;
   final VoidCallback onLogoTap;
-  final VoidCallback onMenuTap;
 
   void _openMobileView(BuildContext context) {
     Navigator.of(context).push(
@@ -30,34 +29,42 @@ class WebAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mobileViewButton = ViewModeButton(label: 'View As Mobile App', onPressed: () => _openMobileView(context));
+    final mobileViewButton = ViewModeButton(
+      label: context.isDesktop ? 'View As Mobile App' : 'View as app',
+      compact: !context.isDesktop,
+      onPressed: () => _openMobileView(context),
+    );
 
-    if (!context.isDesktop) {
-      return AppBar(
-        backgroundColor: AppColors.appBar,
-        elevation: 0,
-        leading: _LogoButton(size: 40, onTap: onLogoTap),
-        actions: [
-          mobileViewButton,
-          const SizedBox(width: 8),
-          IconButton(
-            tooltip: 'Open navigation menu',
-            onPressed: onMenuTap,
-            icon: const Icon(Icons.menu, color: AppColors.accent),
-          ),
-        ],
+    // Phones: compact bar with a hairline; navigation lives in the bottom pill.
+    if (context.isMobile) {
+      return Container(
+        padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 4, 12, 4),
+        decoration: BoxDecoration(
+          color: AppColors.appBar,
+          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Material(
+              color: Colors.transparent,
+              child: _LogoButton(size: 36, onTap: onLogoTap),
+            ),
+            mobileViewButton,
+          ],
+        ),
       );
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: context.isDesktop ? 50 : 20, vertical: 8),
       color: AppColors.appBar,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Material(
             color: Colors.transparent,
-            child: _LogoButton(size: 50, onTap: onLogoTap, hero: true),
+            child: _LogoButton(size: context.isDesktop ? 50 : 40, onTap: onLogoTap, hero: true),
           ),
           Row(
             children: [

@@ -26,9 +26,9 @@ class ExperienceCard extends StatelessWidget {
     );
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 30),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(color: const Color(0xFF112240), borderRadius: BorderRadius.circular(8)),
+      margin: EdgeInsets.only(bottom: isMobile ? 20 : 30),
+      padding: EdgeInsets.all(isMobile ? 20 : 24),
+      decoration: BoxDecoration(color: const Color(0xFF112240), borderRadius: BorderRadius.circular(isMobile ? 14 : 8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -96,7 +96,8 @@ class ExperienceCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             h,
-                            textAlign: .justify,
+                            // Justified text leaves wide gaps on narrow phone columns.
+                            textAlign: isMobile ? TextAlign.start : TextAlign.justify,
                             style: const TextStyle(fontSize: 15, color: Color(0xFF8892B0), height: 1.5),
                           ),
                         ),

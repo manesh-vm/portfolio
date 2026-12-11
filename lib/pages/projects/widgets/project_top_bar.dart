@@ -10,7 +10,7 @@ class ProjectTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 8, 12, 8),
       color: AppColors.appBar,
       child: Row(
         children: [
@@ -20,7 +20,7 @@ class ProjectTopBar extends StatelessWidget {
               borderRadius: .circular(100),
               onTap: () => context.go('/'),
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   spacing: 8,
                   children: [

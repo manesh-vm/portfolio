@@ -81,7 +81,7 @@ class _MobileUxPageState extends ConsumerState<MobileUxPage> {
                 ),
               const Expanded(
                 child: FadeIn(
-                  child: Padding(padding: .fromLTRB(20, 0, 20, 20), child: MobileFrame()),
+                  child: Padding(padding: .fromLTRB(12, 8, 12, 16), child: MobileFrame()),
                 ),
               ),
             ],
