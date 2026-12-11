@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/widgets/loading_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/web_ux/widgets/glass_card.dart';
@@ -99,7 +100,7 @@ class _Banner extends StatelessWidget {
                       ),
                       child: ClipRRect(
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
-                        child: Image.asset(
+                        child: LoadingImage(
                           shot,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,

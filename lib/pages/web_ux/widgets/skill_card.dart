@@ -30,7 +30,8 @@ class SkillCard extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(s.assetPng != null ? 6 : chipPad, 6, chipPad, 6),
                   decoration: BoxDecoration(
                     color: WebColors.surfaceTint.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(WebStyle.pillRadius),
+                    // Fixed radius: a one-line chip stays a pill, a wrapped one stays a rounded rectangle.
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

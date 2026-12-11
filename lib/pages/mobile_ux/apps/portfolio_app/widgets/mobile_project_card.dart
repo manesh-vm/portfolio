@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/widgets/loading_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
@@ -151,7 +152,7 @@ class _Hero extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (hasShot)
-          Image.asset(
+          LoadingImage(
             project.screenshots.first,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,

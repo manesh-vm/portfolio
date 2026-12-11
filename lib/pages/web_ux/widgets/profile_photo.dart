@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/widgets/loading_image.dart';
 import 'package:portfolio/theme/web_style.dart';
 
 /// Rounded-square (squircle) profile photo with a soft gradient ring, sized to
@@ -42,7 +43,7 @@ class ProfilePhoto extends StatelessWidget {
                 // photo falls outside the clip.
                 child: Transform.scale(
                   scale: 1.06,
-                  child: Image.asset(
+                  child: LoadingImage(
                     asset,
                     fit: BoxFit.cover,
                     cacheWidth: (size * 1.06 * MediaQuery.devicePixelRatioOf(context)).round(),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/widgets/loading_image.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
@@ -54,7 +55,7 @@ class ProfileBar extends ConsumerWidget {
             ),
             child: ClipPath(
               clipper: ShapeBorderClipper(shape: MobileTheme.squircle(16)),
-              child: Image.asset(
+              child: LoadingImage(
                 'assets/images/profile_image.png',
                 fit: BoxFit.cover,
                 cacheWidth: 180,
