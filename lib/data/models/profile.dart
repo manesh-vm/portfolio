@@ -11,6 +11,12 @@ class Profile {
   /// The single supporting line shown under the title in the hero.
   final String tagline;
   final String designation;
+
+  /// Home region used in titles, descriptions and structured data, e.g. "Kerala, India".
+  final String locationLine;
+
+  /// Cities (including alternate spellings) the candidate is open to working in.
+  final List<String> targetCities;
   final String summary;
   final List<String> aboutMeParas;
   final List<String> keyAchievements;
@@ -30,6 +36,8 @@ class Profile {
     required this.availability,
     required this.tagline,
     required this.designation,
+    required this.locationLine,
+    required this.targetCities,
     required this.summary,
     required this.aboutMeParas,
     required this.keyAchievements,

@@ -1,4 +1,4 @@
-/// App Store–style screenshot strip with a full-screen lightbox.
+/// App Store-style screenshot strip with a full-screen lightbox.
 library;
 
 export 'project_screenshots_section.dart';

@@ -13,12 +13,15 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          Text(
-            title,
-            style: GoogleFonts.inter(
-              fontSize: context.isMobile ? 22 : 28,
-              color: const Color(0xFFCCD6F6),
-              fontWeight: FontWeight.bold,
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: GoogleFonts.inter(
+                fontSize: context.isMobile ? 22 : 28,
+                color: const Color(0xFFCCD6F6),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           SizedBox(width: context.isMobile ? 14 : 20),

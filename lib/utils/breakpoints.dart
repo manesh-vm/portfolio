@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Uses [MediaQuery.sizeOf] so widgets only rebuild on size changes.
 ///
-/// Size classes: compact (< 600, phones), medium (600–900, large phones in
+/// Size classes: compact (< 600, phones), medium (600-900, large phones in
 /// landscape, foldables and tablets) and expanded (> 900, laptops and desktops).
 extension Breakpoints on BuildContext {
   double get _width => MediaQuery.sizeOf(this).width;

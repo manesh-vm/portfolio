@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/data/content/profile_content.dart';
+import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/utils/seo.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:portfolio/pages/web_ux/sections/about_section.dart';
 import 'package:portfolio/pages/web_ux/sections/contact_section.dart';
@@ -22,7 +25,11 @@ class WebUxPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Scoped theme for the web experience.
-    return const WebTheme(child: Scaffold(body: WebPortfolioLayout()));
+    return Title(
+      title: Seo.homeTitle(profileContent),
+      color: AppColors.navy,
+      child: const WebTheme(child: Scaffold(body: WebPortfolioLayout())),
+    );
   }
 }
 

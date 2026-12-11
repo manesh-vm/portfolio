@@ -35,7 +35,7 @@ class ContactSection extends ConsumerWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Text(
-                'I’m always open to discussing new opportunities, interesting projects, or technical collaborations. Feel free to reach out—I’ll get back to you as soon as I can.',
+                'I’m always open to discussing new opportunities, interesting projects, or technical collaborations. Feel free to reach out - I’ll get back to you as soon as I can.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),

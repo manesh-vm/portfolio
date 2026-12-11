@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/data/content/profile_content.dart';
+import 'package:portfolio/utils/seo.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
@@ -51,7 +53,7 @@ class _ProjectsPageLayoutState extends State<ProjectsPageLayout> {
   @override
   Widget build(BuildContext context) {
     return Title(
-      title: '${widget.project.title} — Manesh Mohanan',
+      title: Seo.projectTitle(profileContent, widget.project),
       color: AppColors.navy,
       child: Column(
         children: [

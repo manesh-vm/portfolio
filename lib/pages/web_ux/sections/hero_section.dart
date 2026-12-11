@@ -73,7 +73,13 @@ class _HeroDetails extends StatelessWidget {
       children: [
         _AvailabilityBadge(label: profile.availability),
         const SizedBox(height: 20),
-        Text(profile.name, style: textTheme.displayLarge?.copyWith(letterSpacing: 1, fontSize: isMobile ? 40 : 56)),
+        Semantics(
+          header: true,
+          child: Text(
+            profile.name,
+            style: textTheme.displayLarge?.copyWith(letterSpacing: 1, fontSize: isMobile ? 40 : 56),
+          ),
+        ),
         const SizedBox(height: 8),
         Text(
           profile.title,
