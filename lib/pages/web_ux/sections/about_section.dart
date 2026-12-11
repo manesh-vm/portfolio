@@ -14,7 +14,7 @@ class AboutSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    final bodyStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: context.isMobile ? 16 : 17);
+    final bodyStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: context.isMobile ? 16 : 18);
     final pad = EdgeInsets.all(context.isMobile ? 22 : 32);
 
     final bio = GlassCard(
@@ -53,9 +53,9 @@ class AboutSection extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(flex: 7, child: bio),
+                        Expanded(flex: 1, child: bio),
                         const SizedBox(width: 20),
-                        Expanded(flex: 5, child: achievements),
+                        Expanded(flex: 1, child: achievements),
                       ],
                     ),
                   )
