@@ -12,8 +12,10 @@ class SkillCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Slightly tighter chips on phones so long labels use the full row before wrapping.
+    final chipPad = isMobile ? 12.0 : 14.0;
     return GlassCard(
-      padding: EdgeInsets.all(isMobile ? 20 : 24),
+      padding: EdgeInsets.all(isMobile ? 18 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -25,7 +27,7 @@ class SkillCard extends StatelessWidget {
             children: [
               for (final s in category.skills)
                 Container(
-                  padding: EdgeInsets.fromLTRB(s.assetPng != null ? 6 : 14, 6, 14, 6),
+                  padding: EdgeInsets.fromLTRB(s.assetPng != null ? 6 : chipPad, 6, chipPad, 6),
                   decoration: BoxDecoration(
                     color: WebColors.surfaceTint.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(WebStyle.pillRadius),
@@ -41,13 +43,13 @@ class SkillCard extends StatelessWidget {
                           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
                           child: Image.asset(s.assetPng!, excludeFromSemantics: true),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: isMobile ? 6 : 8),
                       ],
                       Flexible(
                         child: Text(
                           s.label,
                           style: GoogleFonts.inter(
-                            fontSize: 13,
+                            fontSize: isMobile ? 12.5 : 13,
                             fontWeight: FontWeight.w600,
                             color: WebColors.accentDark,
                           ),

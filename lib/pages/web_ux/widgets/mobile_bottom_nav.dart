@@ -81,6 +81,11 @@ class _NavItem extends StatelessWidget {
         message: label,
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
+          splashFactory: NoSplash.splashFactory,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
@@ -88,7 +93,9 @@ class _NavItem extends StatelessWidget {
             constraints: BoxConstraints(minHeight: compact ? 48 : 56),
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? WebColors.surfaceTint : Colors.transparent,
+              // Fade the same hue in and out; animating from Colors.transparent (black)
+              // would pass through a grey tint.
+              color: WebColors.surfaceTint.withValues(alpha: selected ? 1 : 0),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(

@@ -14,7 +14,11 @@ class ProjectCard extends StatelessWidget {
   final ProjectItem project;
   final bool featured;
 
-  const ProjectCard({super.key, required this.project, this.featured = false});
+  /// Stretch to the height the parent gives (cards side by side share a row
+  /// height; the store links stay pinned to the bottom).
+  final bool fill;
+
+  const ProjectCard({super.key, required this.project, this.featured = false, this.fill = false});
 
   static const _gradients = [
     [Color(0xFFE3E6FF), Color(0xFFD6F5EE)],
@@ -32,7 +36,7 @@ class ProjectCard extends StatelessWidget {
       height: featured ? double.infinity : 190,
       gradient: _gradients[project.title.length % _gradients.length],
     );
-    final body = _Body(project: project, hasKey: hasKey, featured: featured);
+    final body = _Body(project: project, hasKey: hasKey, featured: featured, fill: fill && !featured);
 
     return GlassCard(
       padding: EdgeInsets.zero,
@@ -48,7 +52,13 @@ class ProjectCard extends StatelessWidget {
                 ],
               ),
             )
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [banner, body]),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                banner,
+                if (fill) Expanded(child: body) else body,
+              ],
+            ),
     );
   }
 }
@@ -108,11 +118,12 @@ class _Banner extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.project, required this.hasKey, required this.featured});
+  const _Body({required this.project, required this.hasKey, required this.featured, this.fill = false});
 
   final ProjectItem project;
   final bool hasKey;
   final bool featured;
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +131,7 @@ class _Body extends StatelessWidget {
       padding: EdgeInsets.all(featured ? 32 : 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: fill ? MainAxisAlignment.start : MainAxisAlignment.center,
         children: [
           Row(
             children: [
@@ -162,7 +173,8 @@ class _Body extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 15, color: WebColors.body, height: 1.55),
           ),
-          const SizedBox(height: 18),
+          if (fill) const Spacer() else const SizedBox(height: 18),
+          if (fill) const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
@@ -175,16 +187,14 @@ class _Body extends StatelessWidget {
                 ),
               ),
               if (hasKey)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Case study',
-                      style: WebStyle.mono(size: 12, color: WebColors.accentDark, weight: FontWeight.w600),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.arrow_forward_rounded, size: 16, color: WebColors.accentDark),
-                  ],
+                Semantics(
+                  label: 'View case study',
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(color: WebColors.surfaceTint, shape: BoxShape.circle),
+                    child: const Icon(Icons.arrow_forward_rounded, size: 18, color: WebColors.accentDark),
+                  ),
                 ),
             ],
           ),

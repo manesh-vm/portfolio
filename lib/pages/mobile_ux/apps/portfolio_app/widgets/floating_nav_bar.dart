@@ -1,6 +1,7 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_surface.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 /// One destination of the [FloatingNavBar].
 class FloatingNavItem {
@@ -22,32 +23,24 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 6)),
+    // Same frosted glass as the web view's phone bottom nav.
+    return GlassSurface(
+      radius: 28,
+      clearInterior: true,
+      blur: 6,
+      fill: 1.5,
+      padding: const EdgeInsets.all(6),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _Destination(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
+                ),
             ],
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _Destination(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
-                  ),
-              ],
-            ),
           ),
         ),
       ),
@@ -64,32 +57,44 @@ class _Destination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+    final color = selected ? WebColors.accentDark : WebColors.muted;
 
     return Semantics(
       button: true,
       selected: selected,
       child: InkWell(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
+        splashFactory: NoSplash.splashFactory,
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutBack,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? scheme.secondaryContainer : Colors.transparent,
-            borderRadius: BorderRadius.circular(26),
+            // Fade the same hue in and out; animating from Colors.transparent (black)
+            // would pass through a grey tint.
+            color: WebColors.surfaceTint.withValues(alpha: selected ? 1 : 0),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(selected ? item.selectedIcon : item.icon, size: 22, color: color),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: color),
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
+                ),
               ),
             ],
           ),
