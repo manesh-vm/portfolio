@@ -1,10 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/pages/web_ux/web_section_id.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_surface.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 
 /// Height reserved at the bottom of the page so content is never hidden behind
@@ -31,38 +30,25 @@ class MobileBottomNav extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: AppColors.lightNavy.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 8)),
+          child: GlassSurface(
+            radius: 28,
+            padding: const EdgeInsets.all(6),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ValueListenableBuilder<WebSectionId?>(
+                valueListenable: active,
+                builder: (context, current, _) => Row(
+                  children: [
+                    for (final section in WebSectionId.navItems)
+                      Expanded(
+                        child: _NavItem(
+                          section: section,
+                          selected: section == current,
+                          compact: compact,
+                          onTap: () => onNavigate(section),
+                        ),
+                      ),
                   ],
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: ValueListenableBuilder<WebSectionId?>(
-                    valueListenable: active,
-                    builder: (context, current, _) => Row(
-                      children: [
-                        for (final section in WebSectionId.navItems)
-                          Expanded(
-                            child: _NavItem(
-                              section: section,
-                              selected: section == current,
-                              compact: compact,
-                              onTap: () => onNavigate(section),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -83,7 +69,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.accent : AppColors.slate;
+    final color = selected ? WebColors.accentDark : WebColors.muted;
     final label = section.label!;
 
     return Semantics(
@@ -95,6 +81,11 @@ class _NavItem extends StatelessWidget {
         message: label,
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
+          splashFactory: NoSplash.splashFactory,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
@@ -102,7 +93,9 @@ class _NavItem extends StatelessWidget {
             constraints: BoxConstraints(minHeight: compact ? 48 : 56),
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? AppColors.accent.withValues(alpha: 0.14) : Colors.transparent,
+              // Fade the same hue in and out; animating from Colors.transparent (black)
+              // would pass through a grey tint.
+              color: WebColors.surfaceTint.withValues(alpha: selected ? 1 : 0),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(

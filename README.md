@@ -1,4 +1,4 @@
-# Portfolio — Manesh Mohanan
+# Portfolio - Manesh Mohanan
 
 Personal portfolio built with **Flutter Web**.
 
@@ -15,8 +15,8 @@ Personal portfolio built with **Flutter Web**.
 - **Responsive single-page layout** for desktop, tablet and phone, with a sticky nav bar and a drawer on smaller screens.
 - **"View As Mobile App"**: a simulated Android phone with its own back stack, status bar, 3-button navigation, recent-apps screen and working mini apps (Portfolio, Gallery, Camera).
 - **Deep-linkable project pages** at `/p/<project>` (e.g. [`/p/bayaan`](https://portfolio.weyem.in/p/bayaan)). Old slugs still resolve, and unknown slugs redirect home.
-- **App Store–style screenshot gallery** with a full-screen lightbox. It supports zoom, swipe, arrow keys, Esc and a thumbnail strip.
-- **SEO**: meta and Open Graph tags, JSON-LD `Person` schema, `sitemap.xml`, `robots.txt`, and per-page titles.
+- **App Store-style screenshot gallery** with a full-screen lightbox. It supports zoom, swipe, arrow keys, Esc and a thumbnail strip.
+- **SEO**: role + location title and description, Open Graph tags, JSON-LD (`Person`, `ProfilePage`, `WebSite`, per-project `SoftwareApplication`), `robots.txt`, and a generated `sitemap.xml`. Because Flutter web paints to a canvas, `tool/generate_seo.dart` runs after `flutter build web` and writes crawler-readable HTML for the home page, a static `p/<slug>/index.html` per project (served with HTTP 200 and its own title/OG tags) and the sitemap, all from the same content as the UI.
 - **Analytics** through Firebase Analytics, collected only on the production host.
 
 ## Tech stack
@@ -80,6 +80,14 @@ flutter run -d chrome
 ```bash
 flutter analyze
 flutter test
+```
+
+### SEO pages
+
+Run after a release build (CI does this on deploy):
+
+```bash
+dart run tool/generate_seo.dart --base-url https://portfolio.weyem.in
 ```
 
 ### Release build

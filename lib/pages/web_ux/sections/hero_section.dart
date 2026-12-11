@@ -5,7 +5,7 @@ import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/web_ux/widgets/contact_button.dart';
 import 'package:portfolio/pages/web_ux/widgets/profile_photo.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/utils/resume_link.dart';
 
@@ -28,8 +28,8 @@ class HeroSection extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.only(
-        top: context.isDesktop ? 100 : (context.isMobile ? 28 : 40),
-        bottom: context.isDesktop ? 200 : (context.isMobile ? 64 : 120),
+        top: context.isDesktop ? 72 : (context.isMobile ? 24 : 40),
+        bottom: context.isDesktop ? 160 : (context.isMobile ? 56 : 110),
       ),
       child: wide
           ? Row(
@@ -40,7 +40,7 @@ class HeroSection extends ConsumerWidget {
                 Expanded(
                   flex: 1,
                   child: Center(
-                    child: ProfilePhoto(size: context.isDesktop ? 260 : 200, semanticLabel: photoLabel),
+                    child: ProfilePhoto(size: context.isDesktop ? 320 : 220, semanticLabel: photoLabel),
                   ),
                 ),
               ],
@@ -73,20 +73,35 @@ class _HeroDetails extends StatelessWidget {
       children: [
         _AvailabilityBadge(label: profile.availability),
         const SizedBox(height: 20),
-        Text(profile.name, style: textTheme.displayLarge?.copyWith(letterSpacing: 1, fontSize: isMobile ? 40 : 56)),
-        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (rect) => const LinearGradient(
+              colors: [WebColors.ink, Color(0xFF2E2A8F), WebColors.accent],
+              stops: [0, 0.6, 1],
+            ).createShader(rect),
+            child: Text(
+              profile.name,
+              style: WebStyle.display(
+                size: isMobile ? 44 : 76,
+                color: Colors.white,
+              ).copyWith(height: 1.02, letterSpacing: -2),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         Text(
           profile.title,
-          style: textTheme.headlineMedium?.copyWith(
-            color: AppColors.accent,
-            fontWeight: FontWeight.w600,
-            fontSize: isMobile ? 22 : 28,
-          ),
+          style: WebStyle.display(size: isMobile ? 22 : 30, weight: FontWeight.w600, color: WebColors.accent),
         ),
         const SizedBox(height: 20),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: Text(profile.tagline, style: textTheme.bodyLarge?.copyWith(fontSize: isMobile ? 17 : 20, height: 1.5)),
+          child: Text(
+            profile.tagline,
+            style: textTheme.bodyLarge?.copyWith(fontSize: isMobile ? 17 : 20, height: 1.55),
+          ),
         ),
         SizedBox(height: isMobile ? 28 : 36),
         if (isMobile)
@@ -123,10 +138,12 @@ class _AvailabilityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.slate.withValues(alpha: 0.4)),
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(WebStyle.pillRadius),
+        border: Border.all(color: WebColors.hairline),
+        boxShadow: WebStyle.shadow(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -134,13 +151,17 @@ class _AvailabilityBadge extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: WebColors.mint,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: WebColors.mint.withValues(alpha: 0.6), blurRadius: 8)],
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Flexible(
             child: Text(
               label,
-              style: TextStyle(fontSize: context.isMobile ? 13 : 14, color: AppColors.lightestSlate),
+              style: TextStyle(fontSize: context.isMobile ? 13 : 14, color: WebColors.ink, fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -164,8 +185,8 @@ class _ProfileLink extends StatelessWidget {
       icon: Icon(icon, size: 20),
       label: Text(label),
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.lightestSlate,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        foregroundColor: WebColors.ink,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         textStyle: const TextStyle(fontSize: 15),
       ),
     );
@@ -187,11 +208,12 @@ class _ResumeButton extends StatelessWidget {
       icon: const Icon(Icons.open_in_new_rounded, size: 18),
       label: const Text('View Resume'),
       style: ElevatedButton.styleFrom(
-        foregroundColor: AppColors.navy,
-        backgroundColor: Colors.white,
+        foregroundColor: Colors.white,
+        backgroundColor: WebColors.accent,
+        elevation: 0,
         padding: EdgeInsets.symmetric(horizontal: 30, vertical: expanded ? 16 : 20),
-        minimumSize: expanded ? const Size.fromHeight(52) : null,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        minimumSize: expanded ? const Size.fromHeight(54) : null,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     );
     return expanded ? SizedBox(width: double.infinity, child: button) : button;

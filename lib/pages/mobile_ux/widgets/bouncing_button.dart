@@ -30,17 +30,16 @@ class _BouncingButtonState extends State<BouncingButton> with SingleTickerProvid
     super.initState();
     // 1. Initialize the AnimationController
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 200), // Quick duration for a bounce feel
+      duration: const Duration(milliseconds: 160),
+      reverseDuration: const Duration(milliseconds: 450),
       vsync: this,
     );
 
     // 2. Define the Tween for scaling (1.0 -> 0.8)
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.1).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut, // Smooth acceleration/deceleration
-      ),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.88,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut, reverseCurve: Curves.elasticOut));
   }
 
   @override
@@ -84,7 +83,12 @@ class _BouncingButtonState extends State<BouncingButton> with SingleTickerProvid
             const SizedBox(height: 6),
             Text(
               widget.name,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ],
@@ -97,10 +101,13 @@ class _BouncingButtonState extends State<BouncingButton> with SingleTickerProvid
     Widget child = ScaleTransition(
       scale: _scaleAnimation,
       child: Container(
-        decoration: const BoxDecoration(color: Colors.white, shape: .circle),
+        decoration: ShapeDecoration(
+          color: Colors.white,
+          shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(34)),
+          shadows: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 4))],
+        ),
         child: Container(
-          padding: const .all(10),
-          decoration: const BoxDecoration(color: Colors.white, shape: .circle),
+          padding: const .all(11),
           child: Image.asset(
             widget.icon,
             height: 30,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
+import 'package:portfolio/pages/mobile_ux/utils/status_bar_style.dart';
 import 'package:flutter/services.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
@@ -30,12 +32,14 @@ class _MobileScreenshotViewerScreenState extends ConsumerState<MobileScreenshotV
   @override
   void initState() {
     super.initState();
+    claimStatusIcons(this, dark: false);
     _currentIndex = widget.initialIndex.clamp(0, widget.screenshots.length - 1);
     _pageController = PageController(initialPage: _currentIndex);
   }
 
   @override
   void dispose() {
+    releaseStatusIcons(this);
     _pageController.dispose();
     super.dispose();
   }
@@ -143,13 +147,18 @@ class _MobileScreenshotViewerScreenState extends ConsumerState<MobileScreenshotV
                           for (int i = 0; i < total; i++)
                             GestureDetector(
                               onTap: () => _goToPage(i),
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                width: _currentIndex == i ? 14 : 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(3),
-                                  color: _currentIndex == i ? const Color(0xFF64FFDA) : Colors.white30,
+                              behavior: HitTestBehavior.opaque,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeOutCubic,
+                                  width: _currentIndex == i ? 22 : 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3),
+                                    color: _currentIndex == i ? WebColors.accent : Colors.white30,
+                                  ),
                                 ),
                               ),
                             ),

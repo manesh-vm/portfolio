@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 /// App Store styled individual screenshot thumbnail.
 class ScreenshotThumbnail extends StatefulWidget {
@@ -35,22 +35,16 @@ class ScreenshotThumbnailStateX extends State<ScreenshotThumbnail> {
           duration: const Duration(milliseconds: 200),
           height: widget.height,
           decoration: BoxDecoration(
-            color: AppColors.lightNavy,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: _isHovered ? AppColors.accent.withValues(alpha: 0.8) : Colors.white.withValues(alpha: 0.12),
+              color: _isHovered ? WebColors.accent.withValues(alpha: 0.6) : WebColors.hairline,
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: _isHovered ? 0.5 : 0.35),
-                blurRadius: _isHovered ? 18 : 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            boxShadow: WebStyle.shadow(lifted: _isHovered),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14.5),
+            borderRadius: BorderRadius.circular(22.5),
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
@@ -73,16 +67,16 @@ class ScreenshotThumbnailStateX extends State<ScreenshotThumbnail> {
                       return Container(
                         width: widget.height * 0.6,
                         height: widget.height,
-                        color: AppColors.lightNavy,
-                        child: const Center(child: Icon(Icons.image_outlined, color: Colors.white24, size: 28)),
+                        color: WebColors.surfaceTint,
+                        child: const Center(child: Icon(Icons.image_outlined, color: WebColors.muted, size: 28)),
                       );
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
                         width: widget.height * 0.6,
                         height: widget.height,
-                        color: AppColors.lightNavy,
-                        child: const Center(child: Icon(Icons.broken_image, color: Colors.white38)),
+                        color: WebColors.surfaceTint,
+                        child: const Center(child: Icon(Icons.broken_image, color: WebColors.muted)),
                       );
                     },
                   ),
@@ -94,16 +88,16 @@ class ScreenshotThumbnailStateX extends State<ScreenshotThumbnail> {
                     opacity: _isHovered ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 200),
                     child: Container(
-                      color: Colors.black.withValues(alpha: 0.25),
+                      color: WebColors.ink.withValues(alpha: 0.12),
                       child: Center(
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.navy.withValues(alpha: 0.85),
+                            color: Colors.white,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.accent),
+                            boxShadow: WebStyle.shadow(lifted: true),
                           ),
-                          child: const Icon(Icons.fullscreen_rounded, color: AppColors.accent, size: 26),
+                          child: const Icon(Icons.fullscreen_rounded, color: WebColors.accent, size: 26),
                         ),
                       ),
                     ),

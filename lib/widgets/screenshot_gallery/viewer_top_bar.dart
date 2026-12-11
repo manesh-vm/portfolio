@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 /// Lightbox header: project title and a close button.
 class ViewerTopBar extends StatelessWidget {
@@ -22,11 +21,7 @@ class ViewerTopBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: .ellipsis,
-              style: GoogleFonts.inter(
-                fontSize: isMobile ? 16 : 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.lightestSlate,
-              ),
+              style: WebStyle.display(size: isMobile ? 18 : 22),
             ),
           ),
           Material(
@@ -40,10 +35,11 @@ class ViewerTopBar extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                    color: Colors.white,
+                    border: Border.all(color: WebColors.hairline),
+                    boxShadow: WebStyle.shadow(),
                   ),
-                  child: const Icon(Icons.close, color: AppColors.lightestSlate, size: 22, semanticLabel: 'Close'),
+                  child: const Icon(Icons.close, color: WebColors.ink, size: 22, semanticLabel: 'Close'),
                 ),
               ),
             ),

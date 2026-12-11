@@ -1,3 +1,5 @@
+import 'package:portfolio/data/content/profile_content.dart';
+import 'package:portfolio/utils/seo.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +26,7 @@ class PortfolioWebApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Portfolio - Manesh Mohanan',
+      title: Seo.homeTitle(profileContent),
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

@@ -42,6 +42,10 @@ jobs:
             --dart-define=BUILD_TIME="'$DEPLOY_TIME'" \
             --base-href /
 
+      - name: Generate SEO pages (static HTML, per-project pages, sitemap)
+        if: github.event_name != 'pull_request'
+        run: dart run tool/generate_seo.dart --base-url https://portfolio.weyem.in
+
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

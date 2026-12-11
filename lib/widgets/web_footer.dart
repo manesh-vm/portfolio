@@ -13,7 +13,7 @@ class WebFooter extends StatelessWidget {
             const Text(
               'Designed & built using Flutter',
               textAlign: .center,
-              style: TextStyle(color: Color(0xFF8892B0), fontSize: 12),
+              style: TextStyle(color: Color(0xFF6A6A80), fontSize: 12),
             ),
             SelectableText(
               'Last updated on ${const String.fromEnvironment('BUILD_TIME')}',
