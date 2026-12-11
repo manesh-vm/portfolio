@@ -57,14 +57,21 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
           crossAxisAlignment: .stretch,
           children: [
             Text(
-              DateFormat('h:mm a').format(time),
+              DateFormat('h:mm').format(time),
               textAlign: .center,
-              style: const TextStyle(color: Colors.black87, fontSize: 30, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 56,
+                height: 1.05,
+                fontWeight: FontWeight.w300,
+                letterSpacing: -1.5,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
             Text(
               DateFormat('EEE, MMM d').format(time),
               textAlign: .center,
-              style: const TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: Colors.black87, fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -76,9 +83,15 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         margin: const EdgeInsets.only(top: 2),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(100),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, offset: const Offset(0, 4)),
+          ],
+        ),
         child: Row(
           children: [
             Image.asset('assets/images/ic-google-g.png', height: 18, width: 18),

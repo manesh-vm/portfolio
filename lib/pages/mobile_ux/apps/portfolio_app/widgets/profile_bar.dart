@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
+import 'package:portfolio/providers/portfolio_providers.dart';
 
+/// Large header at the top of the Portfolio app: name, role, availability and avatar.
 class ProfileBar extends ConsumerWidget {
   const ProfileBar({super.key});
 
@@ -11,9 +13,9 @@ class ProfileBar extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
 
     return Container(
-      padding: const .fromLTRB(16, MobileMetrics.statusBarHeight + 4, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, MobileMetrics.statusBarHeight + 8, 20, 20),
       child: Row(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
@@ -21,29 +23,73 @@ class ProfileBar extends ConsumerWidget {
               children: [
                 Text(
                   profile.name,
-                  style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: .bold),
+                  style: const TextStyle(fontSize: 26, height: 1.1, color: Colors.white, fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 4),
-                Text(profile.designation, style: const TextStyle(color: Colors.white)),
+                const SizedBox(height: 6),
+                Text(
+                  profile.designation,
+                  style: TextStyle(fontSize: 13, height: 1.3, color: Colors.white.withValues(alpha: 0.85)),
+                ),
+                const SizedBox(height: 10),
+                _AvailabilityChip(label: profile.availability),
               ],
             ),
           ),
+          const SizedBox(width: 12),
           Container(
-            height: 50,
-            width: 50,
-            decoration: BoxDecoration(
-              color: Colors.white70,
-              borderRadius: const .all(Radius.circular(30)),
-              border: .all(color: Colors.white70, width: 1.5),
+            height: 60,
+            width: 60,
+            decoration: ShapeDecoration(
+              color: Colors.white,
+              shape: MobileTheme.squircle(16, side: BorderSide(color: Colors.white.withValues(alpha: 0.7), width: 2)),
+              shadows: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 4)),
+              ],
             ),
-            child: ClipRRect(
-              borderRadius: const .all(Radius.circular(28.5)),
+            child: ClipPath(
+              clipper: ShapeBorderClipper(shape: MobileTheme.squircle(16)),
               child: Image.asset(
                 'assets/images/profile_image.png',
-                cacheWidth: 150,
+                fit: BoxFit.cover,
+                cacheWidth: 180,
                 semanticLabel: 'Photo of ${profile.name}',
                 errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AvailabilityChip extends StatelessWidget {
+  const _AvailabilityChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(color: Color(0xff64ffda), shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 11, height: 1.25, color: Colors.white),
             ),
           ),
         ],

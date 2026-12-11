@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/mobile_project_card.dart';
+import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
+import 'package:portfolio/providers/portfolio_providers.dart';
 
 class PortfolioSkillsView extends ConsumerStatefulWidget {
   const PortfolioSkillsView({super.key});
@@ -11,15 +12,16 @@ class PortfolioSkillsView extends ConsumerStatefulWidget {
 }
 
 class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
+  static const double _cardHeight = 340;
+
   late final PageController _pageController;
-  late double _height;
   int _currentProjectIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
-    _height = _textSize(ref.read(projectsProvider).first.description).height + 185;
+    // A peek of the next card hints that the carousel scrolls.
+    _pageController = PageController(viewportFraction: 0.9);
   }
 
   @override
@@ -32,138 +34,145 @@ class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
   Widget build(BuildContext context) {
     final projects = ref.watch(projectsProvider);
     final skills = ref.watch(skillsProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Expanded(
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: .only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
-              ),
-              child: ListView(
-                padding: const .symmetric(vertical: 16),
+      body: Container(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(MobileTheme.radiusSheet)),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.only(top: 20, bottom: MobileTheme.navClearance),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Featured Projects', style: titleStyle),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: _cardHeight,
+              child: PageView(
+                controller: _pageController,
+                padEnds: false,
+                onPageChanged: (i) => setState(() => _currentProjectIndex = i),
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('Featured Projects', style: TextStyle(fontWeight: .bold)),
-                  ),
-
-                  Column(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        height: _height,
-                        child: PageView(
-                          controller: _pageController,
-                          onPageChanged: (i) {
-                            setState(() {
-                              _currentProjectIndex = i;
-                              _height = _textSize(projects[i].description).height + 185;
-                            });
-                          },
-                          children: projects.map((e) => MobileProjectCard(project: e)).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (int i = 0; i < projects.length; i++)
-                            Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(50),
-                                onTap: () {
-                                  _pageController.animateToPage(
-                                    i,
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.linear,
-                                  );
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.all(4),
-                                  height: 8,
-                                  width: 8,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _currentProjectIndex == i ? Colors.teal : Colors.black26,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('Technical Expertise', style: TextStyle(fontWeight: .bold)),
-                  ),
-
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const .only(top: 12, left: 16, right: 16),
-                    separatorBuilder: (context, _) => const Divider(color: Colors.black12, height: 20),
-                    itemCount: skills.length,
-                    itemBuilder: (context, index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(skills[index].title, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 14,
-                            children: skills[index].skills
-                                .map(
-                                  (skill) => Container(
-                                    padding: skill.assetPng != null
-                                        ? const .fromLTRB(8, 4, 12, 4)
-                                        : const .symmetric(horizontal: 12, vertical: 4),
-                                    decoration: BoxDecoration(borderRadius: .circular(6), color: Colors.grey.shade200),
-                                    child: Row(
-                                      mainAxisSize: .min,
-                                      spacing: 6,
-                                      children: [
-                                        if (skill.assetPng != null)
-                                          Container(
-                                            padding: const .all(4),
-                                            decoration: const BoxDecoration(shape: .circle, color: Colors.white),
-                                            child: Image.asset(skill.assetPng!, height: 14, width: 14, fit: .contain),
-                                          ),
-                                        Flexible(child: Text(skill.label)),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ],
-                      ),
+                  for (final project in projects)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 14),
+                      child: MobileProjectCard(project: project),
                     ),
-                  ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            _PageIndicator(
+              count: projects.length,
+              index: _currentProjectIndex,
+              onTap: (i) => _pageController.animateToPage(
+                i,
+                duration: const Duration(milliseconds: 380),
+                curve: MobileTheme.emphasized,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Technical Expertise', style: titleStyle),
+            ),
+            for (final category in skills)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      category.title,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: scheme.primary),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final skill in category.skills) _SkillChip(label: skill.label, asset: skill.assetPng),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
+}
 
-  Size _textSize(String text) {
-    final TextPainter textPainter = TextPainter(
-      text: TextSpan(text: text),
-      textDirection: .ltr,
-    )..layout(minWidth: 0, maxWidth: 300);
-    return textPainter.size;
+/// Dots where the active one stretches into a pill.
+class _PageIndicator extends StatelessWidget {
+  const _PageIndicator({required this.count, required this.index, required this.onTap});
+
+  final int count;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(i),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutBack,
+                height: 8,
+                width: i == index ? 22 : 8,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(100),
+                  color: i == index ? scheme.primary : scheme.outlineVariant,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SkillChip extends StatelessWidget {
+  const _SkillChip({required this.label, required this.asset});
+
+  final String label;
+  final String? asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.fromLTRB(asset != null ? 6 : 12, 5, 12, 5),
+      decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(100)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (asset != null) ...[
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+              child: Image.asset(asset!, height: 14, width: 14, fit: BoxFit.contain),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(label, style: const TextStyle(fontSize: 12.5))),
+        ],
+      ),
+    );
   }
 }

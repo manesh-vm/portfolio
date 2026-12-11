@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_screenshot_viewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Project card in the mobile Portfolio app's "Work" carousel.
+/// Project card in the mobile Portfolio app's "Work" carousel: a screenshot hero,
+/// app icon, platform chip, short description, store links and screenshot count.
 class MobileProjectCard extends ConsumerWidget {
   final ProjectItem project;
 
@@ -13,119 +15,200 @@ class MobileProjectCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(6, 4, 6, 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, spreadRadius: 2)],
+        color: scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(MobileTheme.radiusCard),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 14, offset: const Offset(0, 5))],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: .start,
-            spacing: 16,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: .circular(8),
-                  boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 5, spreadRadius: 2)],
-                ),
-                child: ClipRRect(
-                  borderRadius: .circular(8),
-                  child: Image.asset(
-                    project.icon,
-                    height: 40,
-                    width: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.square(dimension: 40, child: Icon(Icons.apps_rounded)),
-                  ),
-                ),
-              ),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    Text(
-                      project.title,
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(project.platform, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          Flexible(child: Text(project.description)),
-
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Wrap(
-                spacing: 12,
-                children: project.links
-                    .map((e) => _buildStoreButton(assetIcon: e.assetIcon, tooltip: e.store, link: e.link))
-                    .toList(),
-              ),
-              if (project.screenshots.isNotEmpty)
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: const Color(0xff174c5e),
-                    backgroundColor: const Color(0xff174c5e).withValues(alpha: 0.08),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                  onPressed: () => ref
-                      .read(mobileNavProvider.notifier)
-                      .push(
-                        MobileScreenshotViewerScreen(screenshots: project.screenshots, projectTitle: project.title),
+          SizedBox(height: 128, child: _Hero(project: project)),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          project.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
                       ),
-                  icon: const Icon(Icons.photo_library_outlined, size: 15),
-                  label: Text('${project.screenshots.length}'),
-                ),
-            ],
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: scheme.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Text(
+                          project.platform,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onTertiaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: Text(
+                      project.description,
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, height: 1.4, color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final e in project.links)
+                              _StoreButton(assetIcon: e.assetIcon, tooltip: e.store, link: e.link),
+                          ],
+                        ),
+                      ),
+                      if (project.screenshots.isNotEmpty)
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 40),
+                            foregroundColor: scheme.onSecondaryContainer,
+                            backgroundColor: scheme.secondaryContainer,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => ref
+                              .read(mobileNavProvider.notifier)
+                              .push(
+                                MobileScreenshotViewerScreen(
+                                  screenshots: project.screenshots,
+                                  projectTitle: project.title,
+                                ),
+                              ),
+                          icon: const Icon(Icons.photo_library_outlined, size: 16),
+                          label: Text('${project.screenshots.length}'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildStoreButton({String? assetIcon, required String tooltip, required String link}) {
-    return Material(
-      borderRadius: .circular(100),
-      color: Colors.black12,
-      child: IconButton(
-        tooltip: tooltip,
-        visualDensity: .compact,
-        onPressed: () => _launchUrl(link),
-        icon: assetIcon != null
-            ? ClipRRect(
-                borderRadius: .circular(6),
-                child: Image.asset(
-                  assetIcon,
-                  height: 18,
-                  width: 18,
-                  errorBuilder: (_, _, _) => const Icon(Icons.open_in_new_rounded, size: 18),
-                ),
-              )
-            : const Icon(Icons.open_in_new_rounded, size: 18),
-      ),
+/// Screenshot (or tonal fallback) behind a squircle app icon.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.project});
+
+  final ProjectItem project;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasShot = project.screenshots.isNotEmpty;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (hasShot)
+          Image.asset(
+            project.screenshots.first,
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+            cacheWidth: 600,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => ColoredBox(color: scheme.primaryContainer),
+          )
+        else
+          ColoredBox(color: scheme.primaryContainer),
+        // Scrim so the icon chip stays legible on any screenshot.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.35)],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 14,
+          bottom: 10,
+          child: Container(
+            height: 44,
+            width: 44,
+            decoration: ShapeDecoration(
+              color: Colors.white,
+              shape: MobileTheme.squircle(11),
+              shadows: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 2)),
+              ],
+            ),
+            child: ClipPath(
+              clipper: ShapeBorderClipper(shape: MobileTheme.squircle(11)),
+              child: Image.asset(
+                project.icon,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const Icon(Icons.apps_rounded),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
+}
 
-  Future<void> _launchUrl(String url) async {
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
-    }
+class _StoreButton extends StatelessWidget {
+  const _StoreButton({required this.assetIcon, required this.tooltip, required this.link});
+
+  final String? assetIcon;
+  final String tooltip;
+  final String link;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton.filledTonal(
+      tooltip: tooltip,
+      style: IconButton.styleFrom(minimumSize: const Size(40, 40), backgroundColor: scheme.surfaceContainerHigh),
+      onPressed: () async {
+        final uri = Uri.parse(link);
+        if (await canLaunchUrl(uri)) await launchUrl(uri);
+      },
+      icon: assetIcon != null
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                assetIcon!,
+                height: 20,
+                width: 20,
+                errorBuilder: (_, _, _) => const Icon(Icons.open_in_new_rounded, size: 18),
+              ),
+            )
+          : const Icon(Icons.open_in_new_rounded, size: 18),
+    );
   }
 }

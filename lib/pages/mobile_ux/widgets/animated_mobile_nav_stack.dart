@@ -25,8 +25,8 @@ class _AnimatedMobileNavStackState extends State<AnimatedMobileNavStack> with Ti
     super.initState();
     _enterController = AnimationController(vsync: this, duration: const Duration(milliseconds: 280), value: 1.0);
     _exitController = AnimationController(vsync: this, duration: const Duration(milliseconds: 240), value: 0.0);
-    _enterCurved = CurvedAnimation(parent: _enterController, curve: Curves.easeOutCubic);
-    _exitCurved = CurvedAnimation(parent: _exitController, curve: Curves.easeInCubic);
+    _enterCurved = CurvedAnimation(parent: _enterController, curve: Easing.emphasizedDecelerate);
+    _exitCurved = CurvedAnimation(parent: _exitController, curve: Easing.emphasizedAccelerate);
     _exitController.addStatusListener((status) {
       if (status == AnimationStatus.dismissed && _exitingWidget != null && mounted) {
         setState(() {

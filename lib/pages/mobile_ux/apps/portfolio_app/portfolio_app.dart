@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/floating_nav_bar.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/portfolio_contact_view.dart';
+import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/portfolio_experience_view.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/portfolio_skills_view.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/profile_bar.dart';
@@ -27,7 +29,7 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
 
   void _switchPage(int index) {
     _currentIndex.value = index;
-    _pageController?.animateToPage(index, duration: const Duration(milliseconds: 250), curve: Curves.linear);
+    _pageController?.animateToPage(index, duration: const Duration(milliseconds: 380), curve: MobileTheme.emphasized);
   }
 
   @override
@@ -58,10 +60,16 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
     super.dispose();
   }
 
+  static const _items = [
+    FloatingNavItem(label: 'Experience', icon: Icons.work_outline_rounded, selectedIcon: Icons.work_rounded),
+    FloatingNavItem(label: 'Work', icon: Icons.code_rounded, selectedIcon: Icons.code_rounded),
+    FloatingNavItem(label: 'Contact', icon: Icons.mail_outline_rounded, selectedIcon: Icons.mail_rounded),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
+      data: MobileTheme.data(),
       child: Scaffold(
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
@@ -75,70 +83,106 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
                     ),
                   ),
                 )
-              : Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [Color(0xff174c5e), Color(0xff1e6577)]),
-                  ),
-                  child: Column(
-                    children: [
-                      ValueListenableBuilder(
-                        valueListenable: _currentIndex,
-                        builder: (context, value, _) {
-                          return AnimatedSize(
-                            duration: const Duration(milliseconds: 250),
-                            reverseDuration: const Duration(milliseconds: 250),
-                            child: value == 2
-                                ? const SizedBox()
-                                : InkWell(
-                                    onTap: () {
-                                      _switchPage(2);
-                                    },
-                                    child: const ProfileBar(),
-                                  ),
-                          );
-                        },
-                      ),
-                      Expanded(
-                        child: PageView(
-                          controller: _pageController,
-                          children: _pages,
-                          onPageChanged: (index) {
-                            _currentIndex.value = index;
+              : Stack(
+                  children: [
+                    const _HeaderBackground(),
+                    Column(
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: _currentIndex,
+                          builder: (context, value, _) {
+                            return AnimatedSize(
+                              duration: const Duration(milliseconds: 300),
+                              curve: MobileTheme.emphasized,
+                              child: value == 2
+                                  ? const SizedBox(width: double.infinity)
+                                  : InkWell(onTap: () => _switchPage(2), child: const ProfileBar()),
+                            );
                           },
                         ),
+                        Expanded(
+                          child: PageView(
+                            controller: _pageController,
+                            children: [for (final page in _pages) _KeepAlive(child: page)],
+                            onPageChanged: (index) {
+                              _currentIndex.value = index;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 12,
+                      child: ValueListenableBuilder(
+                        valueListenable: _currentIndex,
+                        builder: (context, value, _) =>
+                            FloatingNavBar(items: _items, selectedIndex: value, onSelected: _switchPage),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
         ),
-        bottomNavigationBar: _pageController == null
-            ? null
-            : ValueListenableBuilder(
-                valueListenable: _currentIndex,
-                builder: (context, value, _) {
-                  return NavigationBar(
-                    selectedIndex: _currentIndex.value,
-                    onDestinationSelected: _switchPage,
-                    backgroundColor: const Color(0xFFF0F4F8),
-                    surfaceTintColor: Colors.transparent,
-                    indicatorColor: Colors.teal.shade100,
-                    destinations: const [
-                      NavigationDestination(
-                        icon: Icon(Icons.work_outline),
-                        selectedIcon: Icon(Icons.work),
-                        label: 'Experience',
-                      ),
-                      NavigationDestination(icon: Icon(Icons.code), selectedIcon: Icon(Icons.code), label: 'Work'),
-                      NavigationDestination(
-                        icon: Icon(Icons.mail_outline),
-                        selectedIcon: Icon(Icons.mail),
-                        label: 'Contact',
-                      ),
-                    ],
-                  );
-                },
-              ),
       ),
     );
+  }
+}
+
+/// Dark teal gradient with two soft tonal blobs behind the header.
+class _HeaderBackground extends StatelessWidget {
+  const _HeaderBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [MobileTheme.headerDark, MobileTheme.headerLight],
+          ),
+        ),
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(top: -50, right: -40, child: _blob(180, const Color(0xff4fd1c5), 0.18)),
+            Positioned(top: 120, left: -70, child: _blob(160, const Color(0xff7fb3ff), 0.12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _blob(double size, Color color, double alpha) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: color.withValues(alpha: alpha),
+    ),
+  );
+}
+
+/// Keeps a tab's state (scroll position, expanded cards, carousel page) alive
+/// while it is off screen in the PageView.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

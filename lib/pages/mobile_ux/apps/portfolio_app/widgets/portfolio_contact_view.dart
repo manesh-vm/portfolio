@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/providers/portfolio_providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
+import 'package:portfolio/providers/portfolio_providers.dart';
+import 'package:portfolio/utils/resume_link.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:portfolio/utils/resume_link.dart';
 
 class PortfolioContactView extends ConsumerWidget {
   const PortfolioContactView({super.key});
@@ -12,181 +13,184 @@ class PortfolioContactView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final sectionStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: scheme.primary);
 
-    return Scaffold(
-      body: ListView(
-        padding: const .only(bottom: 60),
-        children: [
-          Stack(
-            children: [
-              Container(
-                color: const Color(0xff1e6577),
-                child: ClipRRect(
-                  borderRadius: const .only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
+    // Clip the whole page so its top corners stay rounded while it scrolls.
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(MobileTheme.radiusSheet)),
+      child: Scaffold(
+        backgroundColor: scheme.surface,
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: MobileTheme.navClearance),
+          children: [
+            // Large portrait with a rounded sheet edge overlapping its bottom.
+            Stack(
+              children: [
+                Container(
+                  height: 300,
+                  width: double.infinity,
+                  color: MobileTheme.headerLight,
                   child: Image.asset(
                     'assets/images/profile_image.png',
-                    errorBuilder: (_, _, _) => Container(
-                      color: Colors.grey,
-                      width: double.infinity,
-                      height: 100,
-                      child: const Icon(Icons.broken_image_outlined),
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined)),
+                  ),
+                ),
+                Positioned(
+                  bottom: -1,
+                  left: 0,
+                  right: 0,
+                  height: 28,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(MobileTheme.radiusSheet)),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                bottom: -1,
-                left: 0,
-                right: 0,
-                height: 12,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    borderRadius: const .only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text(profile.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Text(profile.designation, style: TextStyle(color: scheme.onSurfaceVariant, height: 1.3)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => openResume(profile, source: 'mobile_contact'),
+                      icon: const Icon(Icons.description_outlined, size: 18),
+                      label: const Text('View Resume'),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  const IconButton.filledTonal(
+                    tooltip: 'Share this portfolio',
+                    onPressed: _sharePortfolio,
+                    icon: Icon(Icons.share_rounded, size: 20),
+                  ),
+                ],
               ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: Text(profile.name, style: const TextStyle(fontSize: 16, fontWeight: .bold)),
-              ),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Text(profile.designation)),
-              const Divider(color: Colors.black12, indent: 16, endIndent: 16),
-
-              Padding(
-                padding: const .fromLTRB(16, 8, 0, 2),
-                child: Text(
-                  'Contact',
-                  style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w500),
-                ),
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.call_rounded,
-                label: profile.phone,
-                copyData: profile.phone,
-                onTap: () => _openUrl('tel:${profile.phoneDialable}'),
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.mail_outline_rounded,
-                label: profile.email,
-                copyData: profile.email,
-                onTap: () => _openUrl('mailto:${profile.email}'),
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.link_rounded,
-                label: 'LinkedIn',
-                copyData: profile.linkedin,
-                onTap: () => _openUrl(profile.linkedin),
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.code_rounded,
-                label: 'GitHub',
-                copyData: profile.github,
-                onTap: () => _openUrl(profile.github),
-              ),
-
-              Padding(
-                padding: const .fromLTRB(16, 16, 0, 2),
-                child: Text(
-                  'Actions',
-                  style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w500),
-                ),
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.share_rounded,
-                label: 'Share this portfolio',
-                onTap: _sharePortfolio,
-              ),
-              _buildContactItem(
-                context,
-                iconData: Icons.description_outlined,
-                label: 'View Resume',
-                onTap: () => openResume(profile, source: 'mobile_contact'),
-              ),
-            ],
-          ),
-        ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              child: Text('Contact', style: sectionStyle),
+            ),
+            _ContactTile(
+              icon: Icons.call_rounded,
+              label: profile.phone,
+              copyData: profile.phone,
+              onTap: () => _openUrl('tel:${profile.phoneDialable}'),
+            ),
+            _ContactTile(
+              icon: Icons.mail_outline_rounded,
+              label: profile.email,
+              copyData: profile.email,
+              onTap: () => _openUrl('mailto:${profile.email}'),
+            ),
+            _ContactTile(
+              icon: Icons.link_rounded,
+              label: 'LinkedIn',
+              copyData: profile.linkedin,
+              onTap: () => _openUrl(profile.linkedin),
+            ),
+            _ContactTile(
+              icon: Icons.code_rounded,
+              label: 'GitHub',
+              copyData: profile.github,
+              onTap: () => _openUrl(profile.github),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  void _sharePortfolio() {
+  static void _sharePortfolio() {
     SharePlus.instance.share(ShareParams(uri: Uri.base));
   }
 
-  void _openUrl(String url) {
+  static void _openUrl(String url) {
     launchUrl(Uri.parse(url));
   }
+}
 
-  void _copyToClipboard(BuildContext context, String content) async {
-    await Clipboard.setData(ClipboardData(text: content));
+class _ContactTile extends StatelessWidget {
+  const _ContactTile({required this.icon, required this.label, required this.onTap, this.copyData});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final String? copyData;
+
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: copyData!));
     if (!context.mounted) return;
-    var snackBar = SnackBar(
-      content: const Text('Copied to clipboard'),
-      persist: false,
-      duration: const Duration(seconds: 2),
-      action: SnackBarAction(
-        label: 'Dismiss',
-        onPressed: () {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        },
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Copied to clipboard'),
+        persist: false,
+        duration: const Duration(seconds: 2),
+        action: SnackBarAction(label: 'Dismiss', onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar()),
       ),
     );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  Widget _buildContactItem(
-    BuildContext context, {
-    required IconData iconData,
-    required String label,
-    required VoidCallback onTap,
-    String? copyData,
-  }) {
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const .all(Radius.circular(8)),
-        child: Padding(
-          padding: const .fromLTRB(8, 8, 4, 8),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: Colors.teal.shade50, shape: BoxShape.circle),
-                child: Icon(iconData, color: Colors.teal, size: 14),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(MobileTheme.radiusMedium),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+              child: Row(
+                children: [
+                  Container(
+                    height: 36,
+                    width: 36,
+                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(icon, color: scheme.onPrimaryContainer, size: 18),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13.5),
+                    ),
+                  ),
+                  if (copyData != null)
+                    IconButton(
+                      tooltip: 'Copy',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _copy(context),
+                      icon: Icon(Icons.copy_rounded, color: scheme.primary, size: 18),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Icon(Icons.chevron_right_rounded, color: scheme.outline),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(label, maxLines: 1, style: const TextStyle())),
-
-              const SizedBox(width: 4),
-
-              SizedBox(
-                height: 30,
-                child: copyData == null
-                    ? const SizedBox()
-                    : InkWell(
-                        borderRadius: .circular(100),
-                        onTap: () => _copyToClipboard(context, copyData),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          child: const Icon(Icons.copy_rounded, color: Colors.teal, size: 14),
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 2),
-              const Icon(Icons.arrow_forward_ios_rounded, color: Colors.teal, size: 14),
-            ],
+            ),
           ),
         ),
       ),
