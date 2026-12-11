@@ -120,16 +120,25 @@ class _ProjectsSectionState extends ConsumerState<ProjectsSection> {
         crossAxisAlignment: .stretch,
         children: [
           const SectionHeader(title: "Some Things I've Built"),
-          const SizedBox(height: 32),
-          AnimatedSize(
-            alignment: .topCenter,
-            duration: _collapseDuration,
-            curve: Curves.linear,
-            child: Column(key: _gridKey, crossAxisAlignment: .stretch, children: _rows(context, visible.toList())),
+          const SizedBox(height: 16),
+          // Card shadows extend past the cards: the padding gives them room above
+          // and below, and the clipper lets them spill sideways.
+          ClipRect(
+            clipper: const _SideShadowClipper(),
+            child: AnimatedSize(
+              alignment: .topCenter,
+              duration: _collapseDuration,
+              curve: Curves.linear,
+              clipBehavior: Clip.none,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 40),
+                child: Column(key: _gridKey, crossAxisAlignment: .stretch, children: _rows(context, visible.toList())),
+              ),
+            ),
           ),
           if (canExpand)
             Padding(
-              padding: EdgeInsets.only(top: context.isMobile ? 28 : 50),
+              padding: EdgeInsets.only(top: context.isMobile ? 0 : 10),
               child: Center(
                 child: _ExpandButton(isExpanded: isExpanded, fullWidth: context.isMobile, onPressed: _toggle),
               ),
@@ -173,4 +182,14 @@ class _ExpandButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SideShadowClipper extends CustomClipper<Rect> {
+  const _SideShadowClipper();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-60, 0, size.width + 60, size.height);
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Rect> oldClipper) => false;
 }

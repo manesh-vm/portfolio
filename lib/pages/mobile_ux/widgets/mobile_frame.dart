@@ -38,7 +38,7 @@ class _MobileFrameState extends ConsumerState<MobileFrame> {
 
   @override
   Widget build(BuildContext context) {
-    // The device is a fixed 340x750 canvas; scale it down to fit small or short viewports
+    // The device is a fixed 372x750 canvas; scale it down to fit small or short viewports
     // (e.g. a real phone) instead of overflowing.
     // Fill the available area so the scaled device stays centred at every width.
     return SizedBox.expand(
@@ -63,7 +63,7 @@ class _MobileFrameState extends ConsumerState<MobileFrame> {
                   ),
                 ],
               ),
-              width: 340,
+              width: 372,
               height: 750,
               child: Container(
                 padding: const EdgeInsets.all(4),

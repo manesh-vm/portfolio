@@ -55,7 +55,13 @@ class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
                 // Each page is 90% of the carousel width; size the carousel to the
                 // card being shown so every description is fully visible.
                 final pageWidth = constraints.maxWidth * 0.9;
-                final height = MobileProjectCard.heightFor(context, projects[_currentProjectIndex], pageWidth);
+                final isLast = _currentProjectIndex == projects.length - 1;
+                // The last card keeps a right margin, so it is slightly narrower.
+                final height = MobileProjectCard.heightFor(
+                  context,
+                  projects[_currentProjectIndex],
+                  isLast ? pageWidth - 14 : pageWidth,
+                );
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
@@ -65,9 +71,9 @@ class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
                     padEnds: false,
                     onPageChanged: (i) => setState(() => _currentProjectIndex = i),
                     children: [
-                      for (final project in projects)
+                      for (final (i, project) in projects.indexed)
                         Padding(
-                          padding: const EdgeInsets.only(left: 14),
+                          padding: EdgeInsets.only(left: 14, right: i == projects.length - 1 ? 14 : 0),
                           child: MobileProjectCard(project: project),
                         ),
                     ],
