@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/app_colors.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/screenshot_gallery/screenshot_thumbnail.dart';
 import 'package:portfolio/widgets/screenshot_gallery/screenshot_viewer_modal.dart';
@@ -87,12 +86,7 @@ class _ProjectScreenshotsSectionState extends State<ProjectScreenshotsSection> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Screenshots',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: AppColors.lightestSlate, fontWeight: FontWeight.bold),
-            ),
+            Text('Screenshots', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             if (!isSingle && !isMobile)
               Row(
                 children: [

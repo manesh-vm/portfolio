@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
@@ -23,12 +24,17 @@ class ProfileBar extends ConsumerWidget {
               children: [
                 Text(
                   profile.name,
-                  style: const TextStyle(fontSize: 26, height: 1.1, color: Colors.white, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 26,
+                    height: 1.1,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   profile.designation,
-                  style: TextStyle(fontSize: 13, height: 1.3, color: Colors.white.withValues(alpha: 0.85)),
+                  style: TextStyle(fontSize: 13, height: 1.3, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 10),
                 _AvailabilityChip(label: profile.availability),
@@ -41,9 +47,9 @@ class ProfileBar extends ConsumerWidget {
             width: 60,
             decoration: ShapeDecoration(
               color: Colors.white,
-              shape: MobileTheme.squircle(16, side: BorderSide(color: Colors.white.withValues(alpha: 0.7), width: 2)),
+              shape: MobileTheme.squircle(16, side: const BorderSide(color: Colors.white, width: 2)),
               shadows: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 4)),
+                BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 12, offset: const Offset(0, 4)),
               ],
             ),
             child: ClipPath(
@@ -73,9 +79,9 @@ class _AvailabilityChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
+        color: Colors.white.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        border: Border.all(color: WebColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -83,14 +89,11 @@ class _AvailabilityChip extends StatelessWidget {
           Container(
             width: 7,
             height: 7,
-            decoration: const BoxDecoration(color: Color(0xff64ffda), shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: WebColors.mint, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Flexible(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 11, height: 1.25, color: Colors.white),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 11, height: 1.25, color: WebColors.ink)),
           ),
         ],
       ),

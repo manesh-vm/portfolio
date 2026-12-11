@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/data/models/models.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_card.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 
+/// One role: logo, title, company, duration chip and highlight bullets.
 class ExperienceCard extends StatelessWidget {
   final ExperienceItem experience;
 
@@ -11,24 +13,15 @@ class ExperienceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = context.isMobile;
-    final title = Text(
-      experience.title,
-      style: GoogleFonts.inter(
-        fontSize: isMobile ? 18 : 22,
-        fontWeight: FontWeight.bold,
-        color: const Color(0xFFCCD6F6),
-        height: 1.25,
-      ),
-    );
-    final duration = Text(
-      experience.duration,
-      style: GoogleFonts.firaCode(fontSize: 13, color: const Color(0xFF8892B0)),
+    final title = Text(experience.title, style: WebStyle.display(size: isMobile ? 18 : 21).copyWith(height: 1.25));
+    final duration = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: WebColors.surfaceTint, borderRadius: BorderRadius.circular(WebStyle.pillRadius)),
+      child: Text(experience.duration, style: WebStyle.mono(size: 12, color: WebColors.accentDark)),
     );
 
-    return Container(
-      margin: EdgeInsets.only(bottom: isMobile ? 20 : 30),
-      padding: EdgeInsets.all(isMobile ? 20 : 24),
-      decoration: BoxDecoration(color: const Color(0xFF112240), borderRadius: BorderRadius.circular(isMobile ? 14 : 8)),
+    return GlassCard(
+      padding: EdgeInsets.all(isMobile ? 20 : 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,17 +30,19 @@ class ExperienceCard extends StatelessWidget {
             children: [
               if (experience.logo.isNotEmpty) ...[
                 Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
+                  width: 52,
+                  height: 52,
+                  decoration: ShapeDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 3)),
-                    ],
+                    shape: ContinuousRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      side: const BorderSide(color: WebColors.hairline),
+                    ),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
                     child: Image.asset(experience.logo, fit: BoxFit.cover, semanticLabel: '${experience.company} logo'),
                   ),
                 ),
@@ -58,55 +53,43 @@ class ExperienceCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // On phones the duration moves under the title so the title keeps the full width.
-                    if (isMobile) ...[
-                      title,
-                      const SizedBox(height: 4),
-                      duration,
-                    ] else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(child: title),
-                          const SizedBox(width: 12),
-                          duration,
-                        ],
-                      ),
+                    title,
                     const SizedBox(height: 4),
                     Text(
                       experience.company,
-                      style: const TextStyle(fontSize: 16, color: Color(0xFF64FFDA), height: 1.3),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: WebColors.accent,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
                     ),
                   ],
                 ),
               ),
+              if (!isMobile) ...[const SizedBox(width: 12), duration],
             ],
           ),
-          const SizedBox(height: 20),
-          Column(
-            children: experience.highlights
-                .map(
-                  (h) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.arrow_right, color: Color(0xFF64FFDA), size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            h,
-                            // Justified text leaves wide gaps on narrow phone columns.
-                            textAlign: isMobile ? TextAlign.start : TextAlign.justify,
-                            style: const TextStyle(fontSize: 15, color: Color(0xFF8892B0), height: 1.5),
-                          ),
-                        ),
-                      ],
-                    ),
+          if (isMobile) ...[const SizedBox(height: 14), Align(alignment: Alignment.centerLeft, child: duration)],
+          const SizedBox(height: 18),
+          for (final h in experience.highlights)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(top: 9, right: 12),
+                    decoration: const BoxDecoration(color: WebColors.accent, shape: BoxShape.circle),
                   ),
-                )
-                .toList(),
-          ),
+                  Expanded(
+                    child: Text(h, style: const TextStyle(fontSize: 15, color: WebColors.body, height: 1.55)),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

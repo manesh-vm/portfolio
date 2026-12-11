@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 
-/// Large outlined call-to-action used in the "Get In Touch" section.
+/// Outlined pill call-to-action.
 class ContactButton extends StatelessWidget {
   const ContactButton({
     super.key,
@@ -23,13 +23,12 @@ class ContactButton extends StatelessWidget {
     final button = OutlinedButton.icon(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.accent,
-        side: const BorderSide(color: AppColors.accent, width: 1.5),
-        padding: EdgeInsets.symmetric(horizontal: 30, vertical: expanded ? 16 : 20),
-        minimumSize: expanded ? const Size.fromHeight(52) : null,
-        textStyle: const TextStyle(fontSize: 16),
+        foregroundColor: WebColors.ink,
+        padding: EdgeInsets.symmetric(horizontal: 28, vertical: expanded ? 16 : 20),
+        minimumSize: expanded ? const Size.fromHeight(54) : null,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
-      icon: Icon(icon),
+      icon: Icon(icon, size: 20),
       label: Text(label),
     );
     return expanded ? SizedBox(width: double.infinity, child: button) : button;

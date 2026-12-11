@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:portfolio/pages/web_ux/widgets/project_card.dart';
+import 'package:portfolio/pages/web_ux/widgets/reveal.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/pages/web_ux/widgets/section_header.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:portfolio/providers/projects_expanded_provider.dart';
@@ -24,15 +26,27 @@ class ProjectsSection extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         children: [
           const SectionHeader(title: "Some Things I've Built"),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
           AnimatedSize(
             alignment: .topCenter,
             duration: const Duration(milliseconds: 300),
             child: StaggeredGrid.count(
-              crossAxisCount: context.isDesktop ? 3 : (context.isMobile ? 1 : 2),
+              // Desktop uses 6 columns so the featured project spans the full row
+              // and the rest pair up in halves; tablet 2 columns; phone 1.
+              crossAxisCount: context.isDesktop ? 6 : (context.isMobile ? 1 : 2),
               mainAxisSpacing: 20,
               crossAxisSpacing: 20,
-              children: [for (final project in visible) ProjectCard(project: project)],
+              children: [
+                for (final (i, project) in visible.indexed)
+                  StaggeredGridTile.fit(
+                    key: ValueKey(project.title),
+                    crossAxisCellCount: _span(context, i),
+                    child: Reveal(
+                      delay: Duration(milliseconds: i == 0 ? 0 : 80 * (i % 2)),
+                      child: ProjectCard(project: project, featured: i == 0 && !context.isMobile),
+                    ),
+                  ),
+              ],
             ),
           ),
           if (canExpand)
@@ -52,6 +66,12 @@ class ProjectsSection extends ConsumerWidget {
   }
 }
 
+int _span(BuildContext context, int index) {
+  if (context.isMobile) return 1;
+  if (context.isDesktop) return index == 0 ? 6 : 3;
+  return index == 0 ? 2 : 1;
+}
+
 class _ExpandButton extends StatelessWidget {
   const _ExpandButton({required this.isExpanded, required this.onPressed, this.fullWidth = false});
 
@@ -63,20 +83,23 @@ class _ExpandButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        padding: const .fromLTRB(20, 12, 12, 12),
-        minimumSize: fullWidth ? const Size.fromHeight(52) : null,
+        padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
+        minimumSize: fullWidth ? const Size.fromHeight(54) : null,
+        backgroundColor: WebColors.ink,
+        foregroundColor: Colors.white,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       onPressed: onPressed,
       child: Row(
-        mainAxisSize: fullWidth ? .max : .min,
-        mainAxisAlignment: .center,
+        mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         spacing: 8,
         children: [
-          Text(isExpanded ? 'Collapse' : 'Expand'),
+          Text(isExpanded ? 'Show fewer' : 'Show all projects'),
           AnimatedRotation(
             turns: isExpanded ? 0 : 0.5,
             duration: const Duration(milliseconds: 200),
-            child: Icon(Icons.keyboard_arrow_up, color: Theme.of(context).primaryColor),
+            child: const Icon(Icons.keyboard_arrow_up, color: Colors.white),
           ),
         ],
       ),

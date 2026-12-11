@@ -1,18 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:portfolio/pages/mobile_ux/mobile_ux_page.dart';
 import 'package:portfolio/pages/web_ux/web_section_id.dart';
-import 'package:portfolio/pages/web_ux/widgets/nav_bar_item.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_surface.dart';
+import 'package:portfolio/pages/web_ux/widgets/nav_links.dart';
 import 'package:portfolio/pages/web_ux/widgets/view_mode_button.dart';
-import 'package:portfolio/theme/app_colors.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/logo.dart';
 
-/// Sticky top bar: inline nav links on desktop, a menu button on smaller screens.
+/// Floating glass pill at the top of the page: logo, section links and the
+/// view-mode switch. The link for the section on screen ([active]) is tinted.
 class WebAppBar extends StatelessWidget {
-  const WebAppBar({super.key, required this.onNavigate, required this.onLogoTap});
+  const WebAppBar({super.key, required this.onNavigate, required this.onLogoTap, required this.active});
 
   final OnNavigateToSection onNavigate;
   final VoidCallback onLogoTap;
+  final ValueListenable<WebSectionId?> active;
+
+  /// Vertical space the bar occupies, so the page can start below it.
+  static double height(BuildContext context) => MediaQuery.paddingOf(context).top + (context.isMobile ? 68 : 84);
 
   void _openMobileView(BuildContext context) {
     Navigator.of(context).push(
@@ -34,47 +40,38 @@ class WebAppBar extends StatelessWidget {
       compact: !context.isDesktop,
       onPressed: () => _openMobileView(context),
     );
+    final phone = context.isMobile;
 
-    // Phones: compact bar with a hairline; navigation lives in the bottom pill.
-    if (context.isMobile) {
-      return Container(
-        padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 4, 12, 4),
-        decoration: BoxDecoration(
-          color: AppColors.appBar,
-          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Material(
-              color: Colors.transparent,
-              child: _LogoButton(size: 36, onTap: onLogoTap),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        phone ? 12 : 20,
+        MediaQuery.paddingOf(context).top + (phone ? 10 : 16),
+        phone ? 12 : 20,
+        0,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 860),
+          child: GlassSurface(
+            padding: EdgeInsets.fromLTRB(phone ? 4 : 8, 4, phone ? 6 : 10, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Material(
+                  color: Colors.transparent,
+                  child: _LogoButton(size: phone ? 32 : 38, onTap: onLogoTap, hero: !phone),
+                ),
+                Row(
+                  children: [
+                    if (!phone) NavLinks(active: active, onNavigate: onNavigate),
+                    if (!phone) const SizedBox(width: 8),
+                    mobileViewButton,
+                  ],
+                ),
+              ],
             ),
-            mobileViewButton,
-          ],
+          ),
         ),
-      );
-    }
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: context.isDesktop ? 50 : 20, vertical: 8),
-      color: AppColors.appBar,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: _LogoButton(size: context.isDesktop ? 50 : 40, onTap: onLogoTap, hero: true),
-          ),
-          Row(
-            children: [
-              for (final section in WebSectionId.navItems)
-                NavBarItem(title: section.label!, onTap: () => onNavigate(section)),
-              const SizedBox(width: 8),
-              mobileViewButton,
-            ],
-          ),
-        ],
       ),
     );
   }

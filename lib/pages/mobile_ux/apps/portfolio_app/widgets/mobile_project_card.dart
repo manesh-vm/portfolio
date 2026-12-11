@@ -13,6 +13,28 @@ class MobileProjectCard extends ConsumerWidget {
 
   const MobileProjectCard({super.key, required this.project});
 
+  static const double _heroHeight = 116;
+  static const TextStyle _descriptionStyle = TextStyle(fontSize: 12.5, height: 1.4);
+
+  /// Height the card needs to show its whole description when the card is
+  /// [pageWidth] wide (page width minus the carousel's left padding is applied here).
+  static double heightFor(BuildContext context, ProjectItem project, double pageWidth) {
+    // Page width - 14 carousel padding - 12 card margin - 28 card padding.
+    final textWidth = pageWidth - 14 - 12 - 28;
+    final style = Theme.of(context).textTheme.bodyMedium!.merge(_descriptionStyle);
+    final painter = TextPainter(
+      text: TextSpan(text: project.description, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: textWidth);
+    const title = 26.0;
+    const gaps = 6 + 8; // title -> text, text -> buttons
+    const buttons = 40.0;
+    const padding = 12 + 12; // card content top and bottom
+    const margin = 4 + 8; // card margin top and bottom
+    return _heroHeight + padding + title + gaps + painter.height.ceilToDouble() + buttons + margin + 4;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
@@ -22,14 +44,16 @@ class MobileProjectCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(MobileTheme.radiusCard),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 14, offset: const Offset(0, 5))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 128, child: _Hero(project: project)),
+          SizedBox(
+            height: _heroHeight,
+            child: _Hero(project: project),
+          ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -66,12 +90,7 @@ class MobileProjectCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Expanded(
-                    child: Text(
-                      project.description,
-                      maxLines: 5,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, height: 1.4, color: scheme.onSurfaceVariant),
-                    ),
+                    child: Text(project.description, style: _descriptionStyle.copyWith(color: scheme.onSurfaceVariant)),
                   ),
                   const SizedBox(height: 8),
                   Row(

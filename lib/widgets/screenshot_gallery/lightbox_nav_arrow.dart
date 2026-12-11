@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 /// Large floating prev/next arrow in the screenshot lightbox.
 class LightboxNavArrow extends StatefulWidget {
@@ -31,16 +31,11 @@ class LightboxNavArrowStateX extends State<LightboxNavArrow> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _isHovered ? AppColors.accent.withValues(alpha: 0.2) : AppColors.lightNavy.withValues(alpha: 0.8),
-              border: Border.all(
-                color: _isHovered ? AppColors.accent : Colors.white.withValues(alpha: 0.2),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4)),
-              ],
+              color: _isHovered ? WebColors.surfaceTint : Colors.white,
+              border: Border.all(color: _isHovered ? WebColors.accent.withValues(alpha: 0.5) : WebColors.hairline),
+              boxShadow: WebStyle.shadow(lifted: _isHovered),
             ),
-            child: Icon(widget.icon, size: 28, color: _isHovered ? AppColors.accent : AppColors.lightestSlate),
+            child: Icon(widget.icon, size: 28, color: _isHovered ? WebColors.accent : WebColors.ink),
           ),
         ),
       ),

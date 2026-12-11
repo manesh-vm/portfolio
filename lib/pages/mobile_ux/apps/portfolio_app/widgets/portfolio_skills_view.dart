@@ -12,8 +12,6 @@ class PortfolioSkillsView extends ConsumerStatefulWidget {
 }
 
 class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
-  static const double _cardHeight = 340;
-
   late final PageController _pageController;
   int _currentProjectIndex = 0;
 
@@ -52,20 +50,30 @@ class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
               child: Text('Featured Projects', style: titleStyle),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              height: _cardHeight,
-              child: PageView(
-                controller: _pageController,
-                padEnds: false,
-                onPageChanged: (i) => setState(() => _currentProjectIndex = i),
-                children: [
-                  for (final project in projects)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 14),
-                      child: MobileProjectCard(project: project),
-                    ),
-                ],
-              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Each page is 90% of the carousel width; size the carousel to the
+                // card being shown so every description is fully visible.
+                final pageWidth = constraints.maxWidth * 0.9;
+                final height = MobileProjectCard.heightFor(context, projects[_currentProjectIndex], pageWidth);
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  height: height,
+                  child: PageView(
+                    controller: _pageController,
+                    padEnds: false,
+                    onPageChanged: (i) => setState(() => _currentProjectIndex = i),
+                    children: [
+                      for (final project in projects)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 14),
+                          child: MobileProjectCard(project: project),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 8),
             _PageIndicator(
@@ -132,7 +140,7 @@ class _PageIndicator extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutBack,
+                curve: Curves.easeOutCubic,
                 height: 8,
                 width: i == index ? 22 : 8,
                 decoration: BoxDecoration(

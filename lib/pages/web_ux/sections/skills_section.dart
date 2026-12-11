@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:portfolio/pages/web_ux/widgets/reveal.dart';
 import 'package:portfolio/pages/web_ux/widgets/section_header.dart';
 import 'package:portfolio/pages/web_ux/widgets/skill_card.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
@@ -18,15 +19,21 @@ class SkillsSection extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: context.sectionSpacing),
       child: Column(
-        crossAxisAlignment: .stretch,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(title: 'Technical Expertise'),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
           StaggeredGrid.count(
-            crossAxisCount: isMobile ? 1 : 2,
-            mainAxisSpacing: 20,
-            crossAxisSpacing: 20,
-            children: [for (final category in skills) SkillCard(category: category, isMobile: isMobile)],
+            crossAxisCount: context.isDesktop ? 3 : (isMobile ? 1 : 2),
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            children: [
+              for (final (i, category) in skills.indexed)
+                Reveal(
+                  delay: Duration(milliseconds: 60 * (i % 3)),
+                  child: SkillCard(category: category, isMobile: isMobile),
+                ),
+            ],
           ),
         ],
       ),

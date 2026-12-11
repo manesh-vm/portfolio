@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/screenshot_gallery/lightbox_nav_arrow.dart';
 import 'package:portfolio/widgets/screenshot_gallery/viewer_thumbnail_strip.dart';
@@ -19,7 +19,7 @@ void openScreenshotViewer(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close screenshot viewer',
-    barrierColor: Colors.black.withValues(alpha: 0.85),
+    barrierColor: WebColors.ink.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 250),
     pageBuilder: (context, anim1, anim2) =>
         ScreenshotViewerModal(screenshots: screenshots, initialIndex: initialIndex, projectTitle: projectTitle),
@@ -111,7 +111,7 @@ class _ScreenshotViewerModalState extends State<ScreenshotViewerModal> {
         body: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
-            color: AppColors.navy.withValues(alpha: 0.92),
+            color: WebColors.background.withValues(alpha: 0.9),
             child: SafeArea(
               child: Stack(
                 children: [
@@ -194,11 +194,11 @@ class _ZoomableScreenshot extends StatelessWidget {
           clipBehavior: Clip.none,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 30, spreadRadius: 4)],
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: WebStyle.shadow(lifted: true),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               // Full resolution here on purpose: the lightbox supports 4x zoom.
               child: Image.asset(
                 path,
@@ -206,7 +206,7 @@ class _ZoomableScreenshot extends StatelessWidget {
                 semanticLabel: semanticLabel,
                 frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                   if (wasSynchronouslyLoaded || frame != null) return child;
-                  return const Center(child: Icon(Icons.image_outlined, color: Colors.white24, size: 40));
+                  return const Center(child: Icon(Icons.image_outlined, color: WebColors.muted, size: 40));
                 },
               ),
             ),

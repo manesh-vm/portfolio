@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:portfolio/data/content/profile_content.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/seo.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:portfolio/pages/web_ux/sections/about_section.dart';
 import 'package:portfolio/pages/web_ux/sections/contact_section.dart';
@@ -11,6 +12,7 @@ import 'package:portfolio/pages/web_ux/sections/projects_section.dart';
 import 'package:portfolio/pages/web_ux/sections/skills_section.dart';
 import 'package:portfolio/pages/web_ux/web_section_id.dart';
 import 'package:portfolio/pages/web_ux/widgets/mobile_bottom_nav.dart';
+import 'package:portfolio/pages/web_ux/widgets/pastel_mesh.dart';
 import 'package:portfolio/pages/web_ux/widgets/web_app_bar.dart';
 import 'package:portfolio/utils/app_firebase_analytics.dart';
 import 'package:portfolio/utils/breakpoints.dart';
@@ -27,7 +29,7 @@ class WebUxPage extends StatelessWidget {
     // Scoped theme for the web experience.
     return Title(
       title: Seo.homeTitle(profileContent),
-      color: AppColors.navy,
+      color: WebColors.background,
       child: const WebTheme(child: Scaffold(body: WebPortfolioLayout())),
     );
   }
@@ -48,6 +50,18 @@ class _WebPortfolioLayoutState extends State<WebPortfolioLayout> {
   final Map<WebSectionId, GlobalKey> _sectionKeys = {for (final id in WebSectionId.values) id: GlobalKey()};
   final GlobalKey _viewportKey = GlobalKey();
 
+  bool _spyLocked = false;
+
+  /// Animates to [offset] with the nav selection pinned to [section].
+  void _animateTo(double offset, WebSectionId? section) {
+    _spyLocked = true;
+    _activeSection.value = section;
+    _scrollController.animateTo(offset, duration: _scrollDuration, curve: Curves.easeInOut).whenComplete(() {
+      _spyLocked = false;
+      if (mounted) _updateActiveSection();
+    });
+  }
+
   /// Section currently on screen (drives the phone bottom nav); null while the hero is showing.
   final ValueNotifier<WebSectionId?> _activeSection = ValueNotifier(null);
 
@@ -67,7 +81,9 @@ class _WebPortfolioLayoutState extends State<WebPortfolioLayout> {
 
   /// Scroll-spy: the active section is the last one whose top has passed the reading line.
   void _updateActiveSection() {
-    if (!_scrollController.hasClients) return;
+    // While a nav click is animating the scroll, keep the clicked section selected
+    // instead of flickering through every section on the way.
+    if (_spyLocked || !_scrollController.hasClients) return;
     final viewport = _viewportKey.currentContext?.findRenderObject();
     if (viewport is! RenderBox || !viewport.attached) return;
 
@@ -94,10 +110,19 @@ class _WebPortfolioLayoutState extends State<WebPortfolioLayout> {
     if (section == WebSectionId.home) return _scrollToTop();
     final target = _sectionKeys[section]?.currentContext;
     if (target == null) return;
-    Scrollable.ensureVisible(target, duration: _scrollDuration, curve: Curves.easeInOut);
+    final box = target.findRenderObject();
+    if (box is! RenderBox || !_scrollController.hasClients) return;
+    // Land the section just below the floating app bar instead of underneath it.
+    final revealed = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+    final position = _scrollController.position;
+    final offset = (revealed - WebAppBar.height(context) - 28).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    _animateTo(offset, section);
   }
 
-  void _scrollToTop() => _scrollController.animateTo(0, duration: _scrollDuration, curve: Curves.easeInOut);
+  void _scrollToTop() => _animateTo(0, null);
 
   Widget _section(WebSectionId id, Widget child) => KeyedSubtree(key: _sectionKeys[id], child: child);
 
@@ -120,40 +145,45 @@ class _WebPortfolioLayoutState extends State<WebPortfolioLayout> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _updateActiveSection();
     });
-    return Column(
+    final contentWidth = context.isDesktop ? 1100.0 : 900.0;
+    return Stack(
       children: [
-        WebAppBar(onNavigate: _scrollToSection, onLogoTap: _scrollToTop),
-        Expanded(
-          child: SingleChildScrollView(
-            key: _viewportKey,
-            controller: _scrollController,
-            padding: EdgeInsets.fromLTRB(
-              context.pageHorizontalPadding,
-              0,
-              context.pageHorizontalPadding,
-              context.isMobile ? mobileBottomNavClearance(context) : 0,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
-                child: FadeIn(
-                  delay: 200,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _section(WebSectionId.home, HeroSection(onContact: () => _scrollToSection(WebSectionId.contact))),
-                      _section(WebSectionId.about, const AboutSection()),
-                      _section(WebSectionId.experience, const ExperienceSection()),
-                      _section(WebSectionId.projects, const ProjectsSection()),
-                      _section(WebSectionId.skills, const SkillsSection()),
-                      _section(WebSectionId.contact, const ContactSection()),
-                      const WebFooter(),
-                    ],
-                  ),
+        const Positioned.fill(child: PastelMesh()),
+        SingleChildScrollView(
+          key: _viewportKey,
+          controller: _scrollController,
+          padding: EdgeInsets.fromLTRB(
+            context.pageHorizontalPadding,
+            WebAppBar.height(context),
+            context.pageHorizontalPadding,
+            context.isMobile ? mobileBottomNavClearance(context) : 0,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentWidth),
+              child: FadeIn(
+                delay: 200,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _section(WebSectionId.home, HeroSection(onContact: () => _scrollToSection(WebSectionId.contact))),
+                    _section(WebSectionId.about, const AboutSection()),
+                    _section(WebSectionId.projects, const ProjectsSection()),
+                    _section(WebSectionId.experience, const ExperienceSection()),
+                    _section(WebSectionId.skills, const SkillsSection()),
+                    _section(WebSectionId.contact, const ContactSection()),
+                    const WebFooter(),
+                  ],
                 ),
               ),
             ),
           ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: WebAppBar(onNavigate: _scrollToSection, onLogoTap: _scrollToTop, active: _activeSection),
         ),
       ],
     );

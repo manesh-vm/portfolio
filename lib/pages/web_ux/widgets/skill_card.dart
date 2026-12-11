@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/data/models/models.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_card.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 class SkillCard extends StatelessWidget {
   final SkillCategory category;
@@ -10,39 +12,51 @@ class SkillCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 20 : 25),
-      decoration: BoxDecoration(color: const Color(0xFF112240), borderRadius: BorderRadius.circular(8)),
+    return GlassCard(
+      padding: EdgeInsets.all(isMobile ? 20 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            category.title,
-            style: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFFCCD6F6)),
-          ),
-          const SizedBox(height: 20),
+          Text(category.title, style: WebStyle.display(size: 19)),
+          const SizedBox(height: 16),
           Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            children: category.skills
-                .map(
-                  (s) => Chip(
-                    avatar: s.assetPng != null
-                        ? Container(
-                            padding: const .all(2),
-                            decoration: BoxDecoration(shape: .circle, color: Colors.white.withValues(alpha: 0.85)),
-                            child: Image.asset(s.assetPng!),
-                          )
-                        : null,
-                    label: Text(s.label),
-                    backgroundColor: const Color(0xFF233554),
-                    labelStyle: const TextStyle(color: Color(0xFF64FFDA), fontSize: 13),
-                    side: BorderSide.none,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in category.skills)
+                Container(
+                  padding: EdgeInsets.fromLTRB(s.assetPng != null ? 6 : 14, 6, 14, 6),
+                  decoration: BoxDecoration(
+                    color: WebColors.surfaceTint.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(WebStyle.pillRadius),
                   ),
-                )
-                .toList(),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (s.assetPng != null) ...[
+                        Container(
+                          width: 24,
+                          height: 24,
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                          child: Image.asset(s.assetPng!, excludeFromSemantics: true),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          s.label,
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: WebColors.accentDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),

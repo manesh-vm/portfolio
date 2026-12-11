@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
@@ -24,21 +25,21 @@ class PortfolioExperienceView extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: Colors.white.withValues(alpha: 0.75),
                 borderRadius: BorderRadius.circular(MobileTheme.radiusCard),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                border: Border.all(color: WebColors.hairline),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Professional Summary',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                    style: TextStyle(color: WebColors.ink, fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '${profile.tagline} ${profile.summary}',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.92), height: 1.45, fontSize: 13),
+                    style: TextStyle(color: scheme.onSurfaceVariant, height: 1.45, fontSize: 13),
                   ),
                 ],
               ),

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:portfolio/theme/web_style.dart';
 
-/// Design tokens for the simulated phone's apps (Material 3 Expressive look:
-/// tonal surfaces, large and varied corner radii, spring-like motion).
+/// Design tokens for the simulated phone's apps (Material 3 Expressive shapes with the
+/// web view's light indigo palette).
 abstract final class MobileTheme {
-  static const Color seed = Color(0xff1e6577);
+  static const Color seed = WebColors.accent;
 
-  /// Header gradient behind the content sheet.
-  static const Color headerDark = Color(0xff0d3441);
-  static const Color headerLight = Color(0xff1e6577);
+  /// Light header gradient (pale indigo to off-white) behind the content sheet.
+  static const Color headerDark = WebColors.surfaceTint;
+  static const Color headerLight = WebColors.background;
 
   // Shape scale.
   static const double radiusSheet = 28;
@@ -28,15 +30,31 @@ abstract final class MobileTheme {
   static const Curve emphasized = Easing.emphasizedDecelerate;
 
   static ThemeData data() {
-    final scheme = ColorScheme.fromSeed(seedColor: seed);
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
+    // Same light palette as the web view: off-white page, white cards, indigo accent.
+    final scheme = ColorScheme.fromSeed(seedColor: seed).copyWith(
+      primary: WebColors.accent,
+      onPrimary: Colors.white,
+      surface: WebColors.background,
+      onSurface: WebColors.ink,
+      onSurfaceVariant: WebColors.body,
+      outline: WebColors.muted,
+      outlineVariant: const Color(0x2214141F),
+      surfaceContainerLowest: WebColors.surface,
+      surfaceContainer: WebColors.surface,
+      surfaceContainerHigh: WebColors.surfaceTint,
+      primaryContainer: WebColors.surfaceTint,
+      onPrimaryContainer: WebColors.accentDark,
+      secondaryContainer: WebColors.surfaceTint,
+      onSecondaryContainer: WebColors.accentDark,
+      tertiaryContainer: WebColors.surfaceTint,
+      onTertiaryContainer: WebColors.accentDark,
+    );
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,
-      textTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: scheme,
-      ).textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+      textTheme: GoogleFonts.interTextTheme(
+        base.textTheme,
+      ).apply(bodyColor: WebColors.ink, displayColor: WebColors.ink),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),

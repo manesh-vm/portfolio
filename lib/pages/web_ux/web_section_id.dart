@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 enum WebSectionId {
   home,
   about(label: 'About', icon: Icons.person),
-  experience(label: 'Experience', icon: Icons.work),
   projects(label: 'Work', icon: Icons.code),
+  experience(label: 'Experience', icon: Icons.work),
   skills,
   contact(label: 'Contact', icon: Icons.mail);
 

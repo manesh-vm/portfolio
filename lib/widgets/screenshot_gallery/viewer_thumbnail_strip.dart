@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 
 /// Row of small thumbnails under the lightbox; highlights the current image.
 class ViewerThumbnailStrip extends StatelessWidget {
@@ -44,10 +44,10 @@ class ViewerThumbnailStrip extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: index == currentIndex ? AppColors.accent : Colors.white.withValues(alpha: 0.15),
+                        color: index == currentIndex ? WebColors.accent : WebColors.hairline,
                         width: index == currentIndex ? 2 : 1,
                       ),
-                      color: AppColors.lightNavy,
+                      color: Colors.white,
                     ),
                     child: Opacity(
                       opacity: index == currentIndex ? 1.0 : 0.45,

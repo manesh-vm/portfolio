@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
+import 'package:portfolio/pages/mobile_ux/utils/status_bar_style.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/floating_nav_bar.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/portfolio_contact_view.dart';
@@ -36,6 +38,7 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
   void initState() {
     super.initState();
 
+    claimStatusIcons(this, dark: true);
     ref.read(mobileNavProvider.notifier).setOnBackFor(widget, () {
       if (_currentIndex.value != 0) {
         _switchPage(0);
@@ -56,6 +59,7 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
 
   @override
   void dispose() {
+    releaseStatusIcons(this);
     _pageController?.dispose();
     super.dispose();
   }
@@ -129,7 +133,7 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
   }
 }
 
-/// Dark teal gradient with two soft tonal blobs behind the header.
+/// Pale indigo gradient with two soft tonal blobs behind the header.
 class _HeaderBackground extends StatelessWidget {
   const _HeaderBackground();
 
@@ -147,8 +151,8 @@ class _HeaderBackground extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.hardEdge,
           children: [
-            Positioned(top: -50, right: -40, child: _blob(180, const Color(0xff4fd1c5), 0.18)),
-            Positioned(top: 120, left: -70, child: _blob(160, const Color(0xff7fb3ff), 0.12)),
+            Positioned(top: -50, right: -40, child: _blob(180, WebColors.accent, 0.16)),
+            Positioned(top: 120, left: -70, child: _blob(160, WebColors.mint, 0.18)),
           ],
         ),
       ),

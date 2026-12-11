@@ -34,7 +34,6 @@ class FloatingNavBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHigh.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
             boxShadow: [
               BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 6)),
             ],

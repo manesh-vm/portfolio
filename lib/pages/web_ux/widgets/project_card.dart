@@ -1,177 +1,220 @@
-import 'package:portfolio/utils/url_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/data/models/models.dart';
-import 'package:portfolio/utils/breakpoints.dart';
+import 'package:portfolio/pages/web_ux/widgets/glass_card.dart';
+import 'package:portfolio/theme/web_style.dart';
+import 'package:portfolio/utils/url_utils.dart';
 
-class ProjectCard extends StatefulWidget {
+/// Bento tile for one project: a pastel banner with the first screenshot
+/// peeking in, then icon, title, description and store links.
+///
+/// [featured] lays the banner beside the text (used for the first project on
+/// wide layouts).
+class ProjectCard extends StatelessWidget {
   final ProjectItem project;
+  final bool featured;
 
-  const ProjectCard({super.key, required this.project});
+  const ProjectCard({super.key, required this.project, this.featured = false});
 
-  @override
-  State<ProjectCard> createState() => _ProjectCardState();
-}
+  static const _gradients = [
+    [Color(0xFFE3E6FF), Color(0xFFD6F5EE)],
+    [Color(0xFFFFE6DF), Color(0xFFE9E3FF)],
+    [Color(0xFFD9F4EC), Color(0xFFE3E9FF)],
+  ];
 
-class _ProjectCardState extends State<ProjectCard> {
-  bool _isHovered = false;
-  bool _isPressed = false;
-
-  void _openProject() {
-    if (widget.project.key != null) {
-      context.go('/p/${widget.project.key}');
-    }
-  }
+  void _open(BuildContext context) => context.go('/p/${project.key}');
 
   @override
   Widget build(BuildContext context) {
-    final hasKey = widget.project.key != null;
+    final hasKey = project.key != null;
+    final banner = _Banner(
+      project: project,
+      height: featured ? double.infinity : 190,
+      gradient: _gradients[project.title.length % _gradients.length],
+    );
+    final body = _Body(project: project, hasKey: hasKey, featured: featured);
 
-    return MouseRegion(
-      cursor: hasKey ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: hasKey ? _openProject : null,
-        // Touch screens have no hover, so confirm the tap with a subtle press-in.
-        onTapDown: hasKey ? (_) => setState(() => _isPressed = true) : null,
-        onTapUp: hasKey ? (_) => setState(() => _isPressed = false) : null,
-        onTapCancel: hasKey ? () => setState(() => _isPressed = false) : null,
-        child: AnimatedScale(
-          scale: _isPressed ? 0.98 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            transform: Matrix4.translationValues(0.0, _isHovered && hasKey ? -4.0 : 0.0, 0.0),
-            decoration: BoxDecoration(
-              color: const Color(0xFF112240),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _isHovered && hasKey ? const Color(0xFF64FFDA).withValues(alpha: 0.5) : Colors.transparent,
-                width: 1.5,
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      clip: true,
+      onTap: hasKey ? () => _open(context) : null,
+      child: featured
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 5, child: banner),
+                  Expanded(flex: 6, child: body),
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: _isHovered ? 0.35 : 0.2),
-                  blurRadius: _isHovered ? 16 : 10,
-                  offset: Offset(0, _isHovered ? 8 : 5),
-                ),
-              ],
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: context.isMobile ? 0 : 300),
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [banner, body]),
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.project, required this.height, required this.gradient});
+
+  final ProjectItem project;
+  final double height;
+  final List<Color> gradient;
+
+  @override
+  Widget build(BuildContext context) {
+    final shot = project.screenshots.isEmpty ? null : project.screenshots.first;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+
+    return Container(
+      height: height.isFinite ? height : null,
+      constraints: height.isFinite ? null : const BoxConstraints(minHeight: 260),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
+      ),
+      child: shot == null
+          ? null
+          : Align(
+              alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: EdgeInsets.all(context.isMobile ? 20 : 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                padding: const EdgeInsets.only(top: 24),
+                child: FractionallySizedBox(
+                  widthFactor: 0.52,
+                  child: AspectRatio(
+                    aspectRatio: 0.78,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                        border: Border.all(color: Colors.white, width: 5),
+                        boxShadow: [BoxShadow(color: const Color(0xFF1B1B3A).withValues(alpha: 0.18), blurRadius: 24)],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+                        child: Image.asset(
+                          shot,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          cacheWidth: (360 * dpr).round(),
+                          excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const ColoredBox(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.project, required this.hasKey, required this.featured});
+
+  final ProjectItem project;
+  final bool hasKey;
+  final bool featured;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(featured ? 32 : 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: WebColors.hairline),
+                  boxShadow: WebStyle.shadow(),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.asset(
+                    project.icon,
+                    height: 44,
+                    width: 44,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => const SizedBox.square(dimension: 44, child: Icon(Icons.apps_rounded)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: WebColors.surfaceTint,
+                  borderRadius: BorderRadius.circular(WebStyle.pillRadius),
+                ),
+                child: Text(project.platform, style: WebStyle.mono(size: 12, color: WebColors.accentDark)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(project.title, style: WebStyle.display(size: featured ? 28 : 21)),
+          const SizedBox(height: 8),
+          Text(
+            project.description,
+            maxLines: featured ? 6 : 4,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, color: WebColors.body, height: 1.55),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    // White backing so transparent icons read as app icons on the dark card.
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: const [
-                                      BoxShadow(color: Colors.black26, blurRadius: 20, spreadRadius: 5),
-                                    ],
-                                  ),
-                                  // Faint outline keeps dark icons (e.g. navy) from merging into the card.
-                                  foregroundDecoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: Colors.white24),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Image.asset(
-                                      widget.project.icon,
-                                      height: 40,
-                                      width: 40,
-                                      excludeFromSemantics: true,
-                                      errorBuilder: (_, _, _) =>
-                                          const SizedBox.square(dimension: 40, child: Icon(Icons.apps_rounded)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Text(
-                                  widget.project.platform,
-                                  style: GoogleFonts.firaCode(fontSize: 12, color: const Color(0xFF64FFDA)),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          widget.project.title,
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFFCCD6F6),
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          widget.project.description,
-                          style: GoogleFonts.inter(fontSize: 16, color: const Color(0xFF8892B0), height: 1.5),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Wrap(
-                          spacing: 12,
-                          children: widget.project.links
-                              .map((e) => _buildStoreButton(assetIcon: e.assetIcon, tooltip: e.store, link: e.link))
-                              .toList(),
-                        ),
-                        if (hasKey)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 18,
-                              color: _isHovered ? const Color(0xFF64FFDA) : const Color(0xFF8892B0),
-                            ),
-                          ),
-                      ],
-                    ),
+                    for (final e in project.links) _StoreIcon(assetIcon: e.assetIcon, tooltip: e.store, link: e.link),
                   ],
                 ),
               ),
-            ),
+              if (hasKey)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Case study',
+                      style: WebStyle.mono(size: 12, color: WebColors.accentDark, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, size: 16, color: WebColors.accentDark),
+                  ],
+                ),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildStoreButton({String? assetIcon, required String tooltip, required String link}) {
+class _StoreIcon extends StatelessWidget {
+  const _StoreIcon({this.assetIcon, required this.tooltip, required this.link});
+
+  final String? assetIcon;
+  final String tooltip;
+  final String link;
+
+  @override
+  Widget build(BuildContext context) {
     return Material(
-      borderRadius: BorderRadius.circular(100),
-      // Light backing so dark store icons (Snap, Microsoft) stay visible on the dark card.
-      color: assetIcon != null ? Colors.white.withValues(alpha: 0.9) : Colors.black12,
+      color: WebColors.surfaceTint.withValues(alpha: 0.6),
+      shape: const CircleBorder(),
       child: IconButton(
         tooltip: tooltip,
         onPressed: () => CoreUtilsUrl.launch(link),
         icon: assetIcon != null
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: Image.asset(assetIcon, height: 20, width: 20, excludeFromSemantics: true),
+                child: Image.asset(assetIcon!, height: 20, width: 20, excludeFromSemantics: true),
               )
-            : const Icon(Icons.open_in_new_rounded, size: 20, color: Color(0xFFCCD6F6)),
+            : const Icon(Icons.open_in_new_rounded, size: 20, color: WebColors.ink),
       ),
     );
   }

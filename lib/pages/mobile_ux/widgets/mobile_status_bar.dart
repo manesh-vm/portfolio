@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
+import 'package:portfolio/pages/mobile_ux/utils/status_bar_style.dart';
 import 'package:intl/intl.dart';
 import 'package:portfolio/pages/mobile_ux/utils/app_time.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
@@ -41,26 +43,32 @@ class MobileStatusBar extends StatelessWidget {
             top: 0,
             right: 0,
             left: 0,
-            child: Container(
-              height: _height,
-              padding: const .symmetric(horizontal: _height / 2),
-              child: Row(
-                children: [
-                  ValueListenableBuilder(
-                    valueListenable: AppTime.listenable,
-                    builder: (context, time, _) {
-                      return Text(
-                        DateFormat('hh:mm').format(time),
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
-                      );
-                    },
+            child: ValueListenableBuilder<bool>(
+              valueListenable: darkStatusIcons,
+              builder: (context, dark, _) {
+                final color = dark ? WebColors.ink : Colors.white;
+                return Container(
+                  height: _height,
+                  padding: const .symmetric(horizontal: _height / 2),
+                  child: Row(
+                    children: [
+                      ValueListenableBuilder(
+                        valueListenable: AppTime.listenable,
+                        builder: (context, time, _) {
+                          return Text(
+                            DateFormat('hh:mm').format(time),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: color),
+                          );
+                        },
+                      ),
+                      const Spacer(),
+                      Icon(Icons.wifi, size: 16, color: color),
+                      Icon(Icons.network_cell_rounded, size: 16, color: color),
+                      Icon(Icons.battery_std_rounded, size: 16, color: color),
+                    ],
                   ),
-                  const Spacer(),
-                  const Icon(Icons.wifi, size: 16, color: Colors.white),
-                  const Icon(Icons.network_cell_rounded, size: 16, color: Colors.white),
-                  const Icon(Icons.battery_std_rounded, size: 16, color: Colors.white),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],

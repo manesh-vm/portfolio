@@ -6,8 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/projects/widgets/project_details.dart';
 import 'package:portfolio/pages/projects/widgets/project_top_bar.dart';
+import 'package:portfolio/pages/web_ux/widgets/pastel_mesh.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
-import 'package:portfolio/theme/app_colors.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/app_firebase_analytics.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/fade_in.dart';
@@ -54,30 +55,34 @@ class _ProjectsPageLayoutState extends State<ProjectsPageLayout> {
   Widget build(BuildContext context) {
     return Title(
       title: Seo.projectTitle(profileContent, widget.project),
-      color: AppColors.navy,
-      child: Column(
+      color: WebColors.background,
+      child: Stack(
         children: [
-          const ProjectTopBar(),
-          Expanded(
-            child: FadeIn(
-              delay: 200,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: context.pageHorizontalPadding),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 900),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ProjectDetails(project: widget.project),
-                        const WebFooter(),
-                      ],
-                    ),
+          const Positioned.fill(child: PastelMesh()),
+          FadeIn(
+            delay: 200,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                context.pageHorizontalPadding,
+                ProjectTopBar.height(context),
+                context.pageHorizontalPadding,
+                0,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProjectDetails(project: widget.project),
+                      const WebFooter(),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
+          const Positioned(top: 0, left: 0, right: 0, child: ProjectTopBar()),
         ],
       ),
     );
