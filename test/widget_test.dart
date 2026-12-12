@@ -5,6 +5,7 @@ import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/portfolio_app.dart'
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/portfolio_skills_view.dart';
 import 'package:portfolio/pages/mobile_ux/mobile_home_screen.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
+import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_screen_host.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_screenshot_viewer.dart';
 import 'package:portfolio/pages/projects/projects_page.dart';
@@ -86,5 +87,37 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(container.read(mobileNavProvider).last.widget, isA<MobileHomeScreen>());
+  });
+
+  testWidgets('Phone snackbar shows inside the device, auto-hides and can be dismissed', (WidgetTester tester) async {
+    final container = _createContainer();
+    container.listen(mobileSnackbarProvider, (_, _) {});
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SizedBox(width: 340, height: 750, child: MobileScreenHost())),
+      ),
+    );
+
+    container.read(mobileSnackbarProvider.notifier).show('Copied to clipboard');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(of: find.byType(MobileScreenHost), matching: find.text('Copied to clipboard')),
+      findsOneWidget,
+    );
+
+    // Auto-hides after the timeout.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Copied to clipboard'), findsNothing);
+
+    // Dismiss action hides it immediately.
+    container.read(mobileSnackbarProvider.notifier).show('Copied to clipboard');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Dismiss'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Copied to clipboard'), findsNothing);
   });
 }

@@ -7,6 +7,7 @@ import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/portfolio_app.dart'
 import 'package:portfolio/pages/mobile_ux/utils/app_time.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
+import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/bouncing_button.dart';
 
@@ -162,6 +163,6 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
   }
 
   void message(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ref.read(mobileSnackbarProvider.notifier).show(message);
   }
 }

@@ -7,6 +7,7 @@ import 'package:portfolio/pages/mobile_ux/apps/gallery/captured_photos_provider.
 import 'package:portfolio/pages/mobile_ux/apps/gallery/gallery_photo_preview_screen.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
+import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CameraApp extends ConsumerStatefulWidget {
@@ -159,7 +160,7 @@ class _CameraAppState extends ConsumerState<CameraApp> with WidgetsBindingObserv
   }
 
   void showInSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ref.read(mobileSnackbarProvider.notifier).show(message);
   }
 
   void onViewFinderTap(TapDownDetails details, BoxConstraints constraints) {

@@ -55,10 +55,6 @@ abstract final class MobileTheme {
       textTheme: GoogleFonts.interTextTheme(
         base.textTheme,
       ).apply(bodyColor: WebColors.ink, displayColor: WebColors.ink),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
-      ),
     );
   }
 

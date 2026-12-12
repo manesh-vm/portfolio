@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:portfolio/utils/resume_link.dart';
@@ -123,7 +124,7 @@ class PortfolioContactView extends ConsumerWidget {
   }
 }
 
-class _ContactTile extends StatelessWidget {
+class _ContactTile extends ConsumerWidget {
   const _ContactTile({required this.icon, required this.label, required this.onTap, this.copyData});
 
   final IconData icon;
@@ -131,21 +132,23 @@ class _ContactTile extends StatelessWidget {
   final VoidCallback onTap;
   final String? copyData;
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: copyData!));
+  Future<void> _copy(BuildContext context, WidgetRef ref) async {
+    // The browser can refuse clipboard writes (no focus or permission): say so instead of failing silently.
+    var copied = true;
+    try {
+      await Clipboard.setData(ClipboardData(text: copyData!));
+    } catch (_) {
+      copied = false;
+    }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Copied to clipboard'),
-        persist: false,
-        duration: const Duration(seconds: 2),
-        action: SnackBarAction(label: 'Dismiss', onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar()),
-      ),
-    );
+    // Float above the app's floating nav bar.
+    ref
+        .read(mobileSnackbarProvider.notifier)
+        .show(copied ? 'Copied to clipboard' : "Couldn't copy", bottomOffset: MobileTheme.navClearance - 8);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -181,7 +184,7 @@ class _ContactTile extends StatelessWidget {
                     IconButton(
                       tooltip: 'Copy',
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => _copy(context),
+                      onPressed: () => _copy(context, ref),
                       icon: Icon(Icons.copy_rounded, color: scheme.primary, size: 18),
                     ),
                   Padding(

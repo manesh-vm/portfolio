@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/animated_mobile_nav_stack.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_navigation_bar.dart';
+import 'package:portfolio/pages/mobile_ux/widgets/mobile_snackbar_host.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_status_bar.dart';
 
 /// The phone's screen: animated back stack, status bar overlay and nav bar.
@@ -22,6 +23,7 @@ class MobileScreenHost extends ConsumerWidget {
               children: [
                 AnimatedMobileNavStack(stack: stack),
                 const MobileStatusBar(),
+                const MobileSnackbarHost(),
               ],
             ),
           ),
