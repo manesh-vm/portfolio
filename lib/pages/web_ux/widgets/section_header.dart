@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 
-/// Section title with a small numbered eyebrow and a fading hairline.
+/// Section title with a fading hairline.
 class SectionHeader extends StatelessWidget {
   final String title;
 
-  /// Short label shown above the title, e.g. "01".
-  final String? eyebrow;
-
-  const SectionHeader({super.key, required this.title, this.eyebrow});
+  const SectionHeader({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +15,6 @@ class SectionHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (eyebrow != null) ...[
-            ExcludeSemantics(child: Text(eyebrow!, style: WebStyle.mono())),
-            const SizedBox(height: 8),
-          ],
           LayoutBuilder(
             builder: (context, constraints) {
               final style = WebStyle.display(size: context.isMobile ? 28 : 40);

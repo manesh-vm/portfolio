@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/web_ux/widgets/project_card.dart';
-import 'package:portfolio/pages/web_ux/widgets/reveal.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/pages/web_ux/widgets/section_header.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
@@ -62,10 +61,7 @@ class _ProjectsSectionState extends ConsumerState<ProjectsSection> {
   Widget _tile(BuildContext context, int i, ProjectItem project, {required bool featured, required bool fill}) {
     return KeyedSubtree(
       key: i < _tileKeys.length ? _tileKeys[i] : ValueKey(project.title),
-      child: Reveal(
-        delay: Duration(milliseconds: i == 0 ? 0 : 80 * (i % 2)),
-        child: ProjectCard(project: project, featured: featured, fill: fill),
-      ),
+      child: ProjectCard(project: project, featured: featured, fill: fill),
     );
   }
 

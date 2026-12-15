@@ -26,7 +26,7 @@ class StoreButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               child: Image.asset(assetIcon, height: 20, width: 20, cacheWidth: 60, excludeFromSemantics: true),
             )
-          : const Icon(Icons.open_in_new_rounded, size: 20, color: WebColors.accentDark),
+          : const Icon(Icons.language_rounded, size: 20, color: WebColors.accentDark),
     );
   }
 }

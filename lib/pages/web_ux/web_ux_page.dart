@@ -12,7 +12,6 @@ import 'package:portfolio/pages/web_ux/sections/projects_section.dart';
 import 'package:portfolio/pages/web_ux/sections/skills_section.dart';
 import 'package:portfolio/pages/web_ux/web_section_id.dart';
 import 'package:portfolio/pages/web_ux/widgets/mobile_bottom_nav.dart';
-import 'package:portfolio/pages/web_ux/widgets/pastel_mesh.dart';
 import 'package:portfolio/pages/web_ux/widgets/web_app_bar.dart';
 import 'package:portfolio/utils/app_firebase_analytics.dart';
 import 'package:portfolio/utils/breakpoints.dart';
@@ -148,7 +147,6 @@ class _WebPortfolioLayoutState extends State<WebPortfolioLayout> {
     final contentWidth = context.isDesktop ? 1100.0 : 900.0;
     return Stack(
       children: [
-        const Positioned.fill(child: PastelMesh()),
         SingleChildScrollView(
           key: _viewportKey,
           controller: _scrollController,

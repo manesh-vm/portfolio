@@ -225,7 +225,7 @@ class _StoreIcon extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 child: Image.asset(assetIcon!, height: 20, width: 20, excludeFromSemantics: true),
               )
-            : const Icon(Icons.open_in_new_rounded, size: 20, color: WebColors.ink),
+            : const Icon(Icons.language_rounded, size: 20, color: WebColors.ink),
       ),
     );
   }

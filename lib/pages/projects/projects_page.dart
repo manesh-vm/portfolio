@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/projects/widgets/project_details.dart';
 import 'package:portfolio/pages/projects/widgets/project_top_bar.dart';
-import 'package:portfolio/pages/web_ux/widgets/pastel_mesh.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/app_firebase_analytics.dart';
@@ -58,7 +57,6 @@ class _ProjectsPageLayoutState extends State<ProjectsPageLayout> {
       color: WebColors.background,
       child: Stack(
         children: [
-          const Positioned.fill(child: PastelMesh()),
           FadeIn(
             delay: 200,
             child: SingleChildScrollView(

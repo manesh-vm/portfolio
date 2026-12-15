@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/web_ux/widgets/experience_card.dart';
-import 'package:portfolio/pages/web_ux/widgets/reveal.dart';
 import 'package:portfolio/pages/web_ux/widgets/section_header.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
 import 'package:portfolio/theme/web_style.dart';
@@ -29,13 +28,13 @@ class ExperienceSection extends ConsumerWidget {
               clipBehavior: Clip.none,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 16 + railGap, bottom: i == experience.length - 1 ? 0 : 20),
-                  child: Reveal(child: ExperienceCard(experience: exp)),
+                  padding: EdgeInsets.only(left: 16 + railGap, bottom: 0),
+                  child: ExperienceCard(experience: exp),
                 ),
                 Positioned(
                   left: 0,
                   top: 30,
-                  bottom: i == experience.length - 1 ? null : -28,
+                  bottom: i == experience.length - 1 ? null : 0,
                   child: ExcludeSemantics(
                     child: _Rail(isFirst: i == 0, isLast: i == experience.length - 1),
                   ),

@@ -183,11 +183,7 @@ const List<ProjectItem> projectsContent = [
     },
     screenshots: ['assets/images/projects/screenshots/tamm-1.webp'],
     links: [
-      (
-        store: 'Visit site',
-        link: 'https://www.tamm.abudhabi/journeys/international-patient-care-services/',
-        assetIcon: null,
-      ),
+      (store: 'Web', link: 'https://www.tamm.abudhabi/journeys/international-patient-care-services/', assetIcon: null),
     ],
   ),
   ProjectItem(
@@ -205,6 +201,6 @@ const List<ProjectItem> projectsContent = [
       'assets/images/projects/screenshots/portfolio-1.webp',
       'assets/images/projects/screenshots/portfolio-2.webp',
     ],
-    links: [(store: 'Visit site', link: 'https://portfolio.weyem.in', assetIcon: null)],
+    links: [(store: 'Web', link: 'https://portfolio.weyem.in', assetIcon: null)],
   ),
 ];

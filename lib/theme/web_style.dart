@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Light palette for the web experience (the simulated phone keeps its own theme).
 abstract final class WebColors {
-  /// Page background (warm off-white).
+  /// Page background (cool off-white).
   static const Color background = Color(0xFFF7F7FB);
 
   /// Card surface.

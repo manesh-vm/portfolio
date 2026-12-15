@@ -9,8 +9,8 @@ import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/utils/resume_link.dart';
 
-/// First screen a visitor sees: availability, name, role, value statement,
-/// highlight pills and the calls to action, with the profile photo alongside.
+/// First screen a visitor sees: name, role, value statement, calls to action
+/// and availability, with the profile photo alongside.
 class HeroSection extends ConsumerWidget {
   const HeroSection({super.key, required this.onContact});
 
@@ -71,23 +71,11 @@ class _HeroDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        _AvailabilityBadge(label: profile.availability),
-        const SizedBox(height: 20),
         Semantics(
           header: true,
-          child: ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (rect) => const LinearGradient(
-              colors: [WebColors.ink, Color(0xFF2E2A8F), WebColors.accent],
-              stops: [0, 0.6, 1],
-            ).createShader(rect),
-            child: Text(
-              profile.name,
-              style: WebStyle.display(
-                size: isMobile ? 44 : 76,
-                color: Colors.white,
-              ).copyWith(height: 1.02, letterSpacing: -2),
-            ),
+          child: Text(
+            profile.name,
+            style: WebStyle.display(size: isMobile ? 44 : 76).copyWith(height: 1.02, letterSpacing: -2),
           ),
         ),
         const SizedBox(height: 14),
@@ -103,6 +91,8 @@ class _HeroDetails extends StatelessWidget {
             style: textTheme.bodyLarge?.copyWith(fontSize: isMobile ? 17 : 20, height: 1.55),
           ),
         ),
+        const SizedBox(height: 16),
+        _AvailabilityLine(label: profile.availability),
         SizedBox(height: isMobile ? 28 : 36),
         if (isMobile)
           _MobileActions(profile: profile, onContact: onContact)
@@ -129,43 +119,17 @@ class _HeroDetails extends StatelessWidget {
   }
 }
 
-/// "Open to roles" badge with a small accent dot.
-class _AvailabilityBadge extends StatelessWidget {
-  const _AvailabilityBadge({required this.label});
+/// Plain-text availability line under the calls to action.
+class _AvailabilityLine extends StatelessWidget {
+  const _AvailabilityLine({required this.label});
 
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(WebStyle.pillRadius),
-        border: Border.all(color: WebColors.hairline),
-        boxShadow: WebStyle.shadow(),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: WebColors.mint,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: WebColors.mint.withValues(alpha: 0.6), blurRadius: 8)],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              label,
-              style: TextStyle(fontSize: context.isMobile ? 13 : 14, color: WebColors.ink, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
+    return Text(
+      label,
+      style: TextStyle(fontSize: context.isMobile ? 16 : 18, color: WebColors.ink, fontWeight: FontWeight.w600),
     );
   }
 }
@@ -202,11 +166,8 @@ class _ResumeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = ElevatedButton.icon(
+    final button = ElevatedButton(
       onPressed: () => openResume(profile, source: 'hero'),
-      iconAlignment: IconAlignment.end,
-      icon: const Icon(Icons.open_in_new_rounded, size: 18),
-      label: const Text('View Resume'),
       style: ElevatedButton.styleFrom(
         foregroundColor: Colors.white,
         backgroundColor: WebColors.accent,
@@ -215,6 +176,7 @@ class _ResumeButton extends StatelessWidget {
         minimumSize: expanded ? const Size.fromHeight(54) : null,
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
+      child: const Text('View Resume'),
     );
     return expanded ? SizedBox(width: double.infinity, child: button) : button;
   }

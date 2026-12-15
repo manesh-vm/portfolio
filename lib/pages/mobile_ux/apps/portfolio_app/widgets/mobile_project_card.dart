@@ -225,10 +225,10 @@ class _StoreButton extends StatelessWidget {
                 assetIcon!,
                 height: 20,
                 width: 20,
-                errorBuilder: (_, _, _) => const Icon(Icons.open_in_new_rounded, size: 18),
+                errorBuilder: (_, _, _) => const Icon(Icons.language_rounded, size: 18),
               ),
             )
-          : const Icon(Icons.open_in_new_rounded, size: 18),
+          : const Icon(Icons.language_rounded, size: 18),
     );
   }
 }

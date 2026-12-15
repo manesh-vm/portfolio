@@ -4,7 +4,7 @@ const Profile profileContent = Profile(
   name: 'Manesh Mohanan',
   designation: 'Senior Cross-Platform Engineer - Mobile, Desktop & Web',
   title: 'Senior Flutter Engineer',
-  availability: 'Open to roles · India · Remote / Relocation',
+  availability: 'Open to roles in India, remote or relocation',
   locationLine: 'Kerala, India',
   targetCities: ['Kochi', 'Thiruvananthapuram', 'Trivandrum', 'Bangalore', 'Bengaluru'],
   tagline:
