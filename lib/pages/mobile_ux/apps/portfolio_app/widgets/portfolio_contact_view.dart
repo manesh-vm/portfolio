@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:portfolio/pages/mobile_ux/theme/mobile_theme.dart';
+import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/providers/portfolio_providers.dart';
+import 'package:portfolio/utils/seo.dart';
 import 'package:portfolio/utils/resume_link.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:portfolio/utils/web_share.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PortfolioContactView extends ConsumerWidget {
@@ -15,7 +17,6 @@ class PortfolioContactView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final scheme = Theme.of(context).colorScheme;
-    final sectionStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: scheme.primary);
 
     // Clip the whole page so its top corners stay rounded while it scrolls.
     return ClipRRect(
@@ -73,18 +74,15 @@ class PortfolioContactView extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const IconButton.filledTonal(
+                  IconButton.filledTonal(
                     tooltip: 'Share this portfolio',
-                    onPressed: _sharePortfolio,
-                    icon: Icon(Icons.share_rounded, size: 20),
+                    onPressed: () => _sharePortfolio(profile),
+                    icon: const Icon(Icons.share_rounded, size: 20),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-              child: Text('Contact', style: sectionStyle),
-            ),
+            const SizedBox(height: 20),
             _ContactTile(
               icon: Icons.call_rounded,
               label: profile.phone,
@@ -115,8 +113,9 @@ class PortfolioContactView extends ConsumerWidget {
     );
   }
 
-  static void _sharePortfolio() {
-    SharePlus.instance.share(ShareParams(uri: Uri.base));
+  /// Shares the link with the same title and description that search results show.
+  static Future<void> _sharePortfolio(Profile profile) {
+    return shareLink(title: Seo.homeTitle(profile), text: Seo.homeDescription(profile), url: Uri.base.toString());
   }
 
   static void _openUrl(String url) {

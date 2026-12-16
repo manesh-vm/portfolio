@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/screenshot_gallery/screenshot_thumbnail.dart';
 import 'package:portfolio/widgets/screenshot_gallery/screenshot_viewer_modal.dart';
@@ -19,6 +20,13 @@ class ProjectScreenshotsSection extends StatefulWidget {
 }
 
 class _ProjectScreenshotsSectionState extends State<ProjectScreenshotsSection> {
+  /// Space under the thumbnails so their soft shadow is not clipped by the list.
+  static const double _shadowRoom = 32;
+
+  /// Part of [_shadowRoom] that counts toward layout; the rest of the soft
+  /// shadow tail paints past the section's bottom edge.
+  static const double _layoutRoom = 24;
+
   final ScrollController _scrollController = ScrollController();
   bool _canScrollLeft = false;
   late bool _canScrollRight;
@@ -86,7 +94,7 @@ class _ProjectScreenshotsSectionState extends State<ProjectScreenshotsSection> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Screenshots', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text('Screenshots', style: WebStyle.display(size: 19)),
             if (!isSingle && !isMobile)
               Row(
                 children: [
@@ -111,74 +119,83 @@ class _ProjectScreenshotsSectionState extends State<ProjectScreenshotsSection> {
 
         // Gallery
         SizedBox(
-          height: height + 16,
-          child: isSingle
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: ScreenshotThumbnail(
-                      key: ValueKey(widget.screenshots.first),
-                      screenshotPath: widget.screenshots.first,
-                      semanticLabel: '${widget.projectTitle} screenshot 1',
-                      height: height,
-                      onTap: () => openScreenshotViewer(
-                        context,
-                        screenshots: widget.screenshots,
-                        initialIndex: 0,
-                        projectTitle: widget.projectTitle,
+          height: height + _layoutRoom + 8,
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: 0,
+            maxHeight: height + _shadowRoom + 8,
+            child: SizedBox(
+              height: height + _shadowRoom + 8,
+              child: isSingle
+                  ? Align(
+                      alignment: Alignment.topCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: _shadowRoom),
+                        child: ScreenshotThumbnail(
+                          key: ValueKey(widget.screenshots.first),
+                          screenshotPath: widget.screenshots.first,
+                          semanticLabel: '${widget.projectTitle} screenshot 1',
+                          height: height,
+                          onTap: () => openScreenshotViewer(
+                            context,
+                            screenshots: widget.screenshots,
+                            initialIndex: 0,
+                            projectTitle: widget.projectTitle,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                )
-              : ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad},
-                  ),
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: (notification) {
-                      if (notification.metrics.axis == Axis.horizontal) {
-                        _checkScrollButtons(notification.metrics);
-                      }
-                      return false;
-                    },
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (notification) {
-                        if (notification.metrics.axis == Axis.horizontal) {
-                          _checkScrollButtons(notification.metrics);
-                        }
-                        return false;
-                      },
-                      child: Center(
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          clipBehavior: Clip.hardEdge,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          controller: _scrollController,
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: widget.screenshots.length,
-                          separatorBuilder: (context, index) => const SizedBox(width: 16),
-                          itemBuilder: (context, index) {
-                            return ScreenshotThumbnail(
-                              key: ValueKey(widget.screenshots[index]),
-                              screenshotPath: widget.screenshots[index],
-                              semanticLabel: '${widget.projectTitle} screenshot ${index + 1}',
-                              height: height,
-                              onTap: () => openScreenshotViewer(
-                                context,
-                                screenshots: widget.screenshots,
-                                initialIndex: index,
-                                projectTitle: widget.projectTitle,
-                              ),
-                            );
+                    )
+                  : ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(context).copyWith(
+                        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad},
+                      ),
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (notification) {
+                          if (notification.metrics.axis == Axis.horizontal) {
+                            _checkScrollButtons(notification.metrics);
+                          }
+                          return false;
+                        },
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            if (notification.metrics.axis == Axis.horizontal) {
+                              _checkScrollButtons(notification.metrics);
+                            }
+                            return false;
                           },
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              clipBehavior: Clip.hardEdge,
+                              padding: const EdgeInsets.only(top: 8, bottom: _shadowRoom),
+                              controller: _scrollController,
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: widget.screenshots.length,
+                              separatorBuilder: (context, index) => const SizedBox(width: 16),
+                              itemBuilder: (context, index) {
+                                return ScreenshotThumbnail(
+                                  key: ValueKey(widget.screenshots[index]),
+                                  screenshotPath: widget.screenshots[index],
+                                  semanticLabel: '${widget.projectTitle} screenshot ${index + 1}',
+                                  height: height,
+                                  onTap: () => openScreenshotViewer(
+                                    context,
+                                    screenshots: widget.screenshots,
+                                    initialIndex: index,
+                                    projectTitle: widget.projectTitle,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+            ),
+          ),
         ),
-        const SizedBox(height: 24),
       ],
     );
   }

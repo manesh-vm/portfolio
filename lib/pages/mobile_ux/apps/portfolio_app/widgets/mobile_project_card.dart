@@ -32,7 +32,7 @@ class MobileProjectCard extends ConsumerWidget {
     const gaps = 6 + 8; // title -> text, text -> buttons
     const buttons = 40.0;
     const padding = 12 + 12; // card content top and bottom
-    const margin = 4 + 8; // card margin top and bottom
+    const margin = 10 + 24; // card margin top and bottom (room for the shadow)
     return _heroHeight + padding + title + gaps + painter.height.ceilToDouble() + buttons + margin + 4;
   }
 
@@ -41,7 +41,7 @@ class MobileProjectCard extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+      margin: const EdgeInsets.fromLTRB(6, 10, 6, 24),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(MobileTheme.radiusCard),
@@ -101,7 +101,7 @@ class MobileProjectCard extends ConsumerWidget {
                           spacing: 8,
                           children: [
                             for (final e in project.links)
-                              _StoreButton(assetIcon: e.assetIcon, tooltip: e.store, link: e.link),
+                              _StoreButton(assetIcon: e.assetIcon, label: e.store, link: e.link),
                           ],
                         ),
                       ),
@@ -202,33 +202,37 @@ class _Hero extends StatelessWidget {
 }
 
 class _StoreButton extends StatelessWidget {
-  const _StoreButton({required this.assetIcon, required this.tooltip, required this.link});
+  const _StoreButton({required this.assetIcon, required this.label, required this.link});
 
   final String? assetIcon;
-  final String tooltip;
+
+  /// Spoken by screen readers only; no visible tooltip.
+  final String label;
   final String link;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return IconButton.filledTonal(
-      tooltip: tooltip,
-      style: IconButton.styleFrom(minimumSize: const Size(40, 40), backgroundColor: scheme.surfaceContainerHigh),
-      onPressed: () async {
-        final uri = Uri.parse(link);
-        if (await canLaunchUrl(uri)) await launchUrl(uri);
-      },
-      icon: assetIcon != null
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset(
-                assetIcon!,
-                height: 20,
-                width: 20,
-                errorBuilder: (_, _, _) => const Icon(Icons.language_rounded, size: 18),
-              ),
-            )
-          : const Icon(Icons.language_rounded, size: 18),
+    return Semantics(
+      label: label,
+      child: IconButton.filledTonal(
+        style: IconButton.styleFrom(minimumSize: const Size(40, 40), backgroundColor: scheme.surfaceContainerHigh),
+        onPressed: () async {
+          final uri = Uri.parse(link);
+          if (await canLaunchUrl(uri)) await launchUrl(uri);
+        },
+        icon: assetIcon != null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  assetIcon!,
+                  height: 20,
+                  width: 20,
+                  errorBuilder: (_, _, _) => const Icon(Icons.language_rounded, size: 18),
+                ),
+              )
+            : const Icon(Icons.language_rounded, size: 18),
+      ),
     );
   }
 }

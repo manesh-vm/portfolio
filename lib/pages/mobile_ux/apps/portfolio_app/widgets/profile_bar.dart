@@ -38,7 +38,10 @@ class ProfileBar extends ConsumerWidget {
                   style: TextStyle(fontSize: 13, height: 1.3, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 10),
-                _AvailabilityChip(label: profile.availability),
+                Text(
+                  profile.availability,
+                  style: const TextStyle(fontSize: 13, height: 1.3, color: WebColors.ink, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
           ),
@@ -63,38 +66,6 @@ class ProfileBar extends ConsumerWidget {
                 errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AvailabilityChip extends StatelessWidget {
-  const _AvailabilityChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: WebColors.hairline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(color: WebColors.mint, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(label, style: const TextStyle(fontSize: 11, height: 1.25, color: WebColors.ink)),
           ),
         ],
       ),

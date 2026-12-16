@@ -7,9 +7,11 @@ import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/portfolio_app.dart'
 import 'package:portfolio/pages/mobile_ux/utils/app_time.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
+import 'package:portfolio/pages/mobile_ux/state/phone_app.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_snackbar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/bouncing_button.dart';
+import 'package:portfolio/pages/mobile_ux/widgets/mobile_dialog.dart';
 
 class MobileHomeScreen extends ConsumerStatefulWidget {
   const MobileHomeScreen({super.key});
@@ -130,17 +132,14 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
   }
 
   void _onAppOpenPortfolio() {
-    _nav.push(const PortfolioApp(), keepAlive: true);
+    _nav.launchApp(PhoneApp.portfolio, const PortfolioApp());
   }
 
   void _onAppOpenPhone() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Phone'),
-        content: const Text('Not implemented'),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-      ),
+    showMobileDialog<void>(
+      context,
+      title: 'Phone is not available yet',
+      actions: const [MobileDialogAction('OK', null)],
     );
   }
 
@@ -151,7 +150,7 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
       if (cameras.isEmpty) {
         message('No cameras found');
       } else {
-        _nav.push(CameraApp(cameras: cameras));
+        _nav.launchApp(PhoneApp.camera, CameraApp(cameras: cameras));
       }
     } catch (_, _) {
       message('Unable to open Camera');
@@ -159,7 +158,7 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
   }
 
   void _onAppOpenPhotos() {
-    _nav.push(const GalleryApp());
+    _nav.launchApp(PhoneApp.gallery, const GalleryApp());
   }
 
   void message(String message) {

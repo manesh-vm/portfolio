@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/pages/mobile_ux/apps/gallery/gallery_style.dart';
 import 'package:portfolio/pages/mobile_ux/apps/gallery/network_photo.dart';
-import 'package:portfolio/theme/app_colors.dart';
 
 /// Horizontally scrollable thumbnails for the photo preview.
 ///
 /// The selected thumbnail is highlighted and always scrolled to the center.
 class PhotoThumbnailStrip extends StatefulWidget {
-  const PhotoThumbnailStrip({super.key, required this.photos, required this.currentIndex, required this.onSelect});
+  const PhotoThumbnailStrip({
+    super.key,
+    required this.photos,
+    required this.currentIndex,
+    required this.onSelect,
+    this.onScrollSelect,
+  });
 
   final List<String> photos;
   final int currentIndex;
   final ValueChanged<int> onSelect;
 
-  /// Total height the strip needs (selected thumbnail is scaled up slightly).
-  static const double height = 72;
+  /// Called while the strip is dragged, with the thumbnail that is at the center.
+  final ValueChanged<int>? onScrollSelect;
 
-  static const double _thumbWidth = 44;
-  static const double _thumbHeight = 56;
-  static const double _gap = 8;
-  static const double _extent = _thumbWidth + _gap;
+  /// Total height the strip needs (selected thumbnail is scaled up slightly).
+  static const double height = 60;
+
+  static const double _thumbWidth = 30;
+  static const double _thumbHeight = 40;
+  static const double _selectedWidth = 38;
+  static const double _selectedHeight = 50;
+  static const double _extent = 42;
 
   @override
   State<PhotoThumbnailStrip> createState() => _PhotoThumbnailStripState();
@@ -26,6 +36,7 @@ class PhotoThumbnailStrip extends StatefulWidget {
 
 class _PhotoThumbnailStripState extends State<PhotoThumbnailStrip> {
   final ScrollController _controller = ScrollController();
+  bool _userScrolling = false;
 
   @override
   void initState() {
@@ -36,7 +47,8 @@ class _PhotoThumbnailStripState extends State<PhotoThumbnailStrip> {
   @override
   void didUpdateWidget(PhotoThumbnailStrip oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.currentIndex != widget.currentIndex || oldWidget.photos.length != widget.photos.length) {
+    if (!_userScrolling &&
+        (oldWidget.currentIndex != widget.currentIndex || oldWidget.photos.length != widget.photos.length)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
     }
   }
@@ -59,6 +71,22 @@ class _PhotoThumbnailStripState extends State<PhotoThumbnailStrip> {
     }
   }
 
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    if (n is ScrollStartNotification && n.dragDetails != null) {
+      _userScrolling = true;
+    } else if (n is ScrollUpdateNotification && _userScrolling) {
+      final count = widget.photos.length;
+      final index = (n.metrics.pixels / PhotoThumbnailStrip._extent).round().clamp(0, count - 1);
+      if (index != widget.currentIndex) widget.onScrollSelect?.call(index);
+    } else if (n is ScrollEndNotification && _userScrolling) {
+      _userScrolling = false;
+      // Settle the chosen thumbnail exactly in the middle.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -66,51 +94,39 @@ class _PhotoThumbnailStripState extends State<PhotoThumbnailStrip> {
         final sidePadding = (constraints.maxWidth - PhotoThumbnailStrip._extent) / 2;
         return SizedBox(
           height: PhotoThumbnailStrip.height,
-          child: ListView.builder(
-            controller: _controller,
-            scrollDirection: Axis.horizontal,
-            itemExtent: PhotoThumbnailStrip._extent,
-            padding: EdgeInsets.symmetric(horizontal: sidePadding < 0 ? 0 : sidePadding),
-            itemCount: widget.photos.length,
-            itemBuilder: (context, index) {
-              final selected = index == widget.currentIndex;
-              return Semantics(
-                button: true,
-                selected: selected,
-                label: 'Show photo ${index + 1}',
-                child: GestureDetector(
-                  onTap: () => widget.onSelect(index),
-                  child: Center(
-                    child: AnimatedScale(
-                      scale: selected ? 1.08 : 1.0,
-                      duration: const Duration(milliseconds: 200),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: ListView.builder(
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              itemExtent: PhotoThumbnailStrip._extent,
+              padding: EdgeInsets.symmetric(horizontal: sidePadding < 0 ? 0 : sidePadding),
+              itemCount: widget.photos.length,
+              itemBuilder: (context, index) {
+                final selected = index == widget.currentIndex;
+                return Semantics(
+                  button: true,
+                  selected: selected,
+                  label: 'Show photo ${index + 1}',
+                  child: GestureDetector(
+                    onTap: () => widget.onSelect(index),
+                    child: Center(
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        width: PhotoThumbnailStrip._thumbWidth,
-                        height: PhotoThumbnailStrip._thumbHeight,
-                        padding: const EdgeInsets.all(2),
+                        width: selected ? PhotoThumbnailStrip._selectedWidth : PhotoThumbnailStrip._thumbWidth,
+                        height: selected ? PhotoThumbnailStrip._selectedHeight : PhotoThumbnailStrip._thumbHeight,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: selected ? AppColors.accent : Colors.white.withValues(alpha: 0.15),
-                            width: selected ? 2 : 1,
-                          ),
-                          color: AppColors.lightNavy,
+                          borderRadius: BorderRadius.circular(4),
+                          color: GalleryColors.placeholder,
                         ),
-                        child: AnimatedOpacity(
-                          opacity: selected ? 1.0 : 0.5,
-                          duration: const Duration(milliseconds: 200),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: NetworkPhoto(url: widget.photos[index]),
-                          ),
-                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: NetworkPhoto(url: widget.photos[index]),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         );
       },

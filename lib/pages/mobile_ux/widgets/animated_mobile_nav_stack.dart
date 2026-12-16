@@ -7,7 +7,10 @@ import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
 class AnimatedMobileNavStack extends StatefulWidget {
   final List<NavigationObject> stack;
 
-  const AnimatedMobileNavStack({super.key, required this.stack});
+  /// Screens of apps in the background: kept mounted but hidden, so the app returns as it was.
+  final List<NavigationObject> background;
+
+  const AnimatedMobileNavStack({super.key, required this.stack, this.background = const []});
 
   @override
   State<AnimatedMobileNavStack> createState() => _AnimatedMobileNavStackState();
@@ -48,8 +51,12 @@ class _AnimatedMobileNavStackState extends State<AnimatedMobileNavStack> with Ti
       _enterController.forward(from: 0.0);
     } else if (newLen < oldLen && oldWidget.stack.isNotEmpty) {
       _enterController.value = 1.0;
-      _exitingWidget = oldWidget.stack.last.widget;
-      _exitController.reverse(from: 1.0);
+      final leaving = oldWidget.stack.last;
+      // An app that moved to the background is not animated out: its screen is still mounted.
+      if (!widget.background.any((e) => identical(e, leaving))) {
+        _exitingWidget = leaving.widget;
+        _exitController.reverse(from: 1.0);
+      }
     }
   }
 
@@ -78,21 +85,31 @@ class _AnimatedMobileNavStackState extends State<AnimatedMobileNavStack> with Ti
     return Stack(
       fit: StackFit.expand,
       children: [
+        for (final entry in widget.background) _layer(entry, top: false, offstage: true),
         for (int i = 0; i < stack.length; i++)
           if (i == topIndex || stack[i].keepAlive)
-            TickerMode(
-              key: ObjectKey(stack[i]),
-              enabled: i == topIndex,
-              child: IgnorePointer(
-                ignoring: i != topIndex,
-                child: _buildTransition(
-                  stack[i].widget,
-                  (i == topIndex && i > 0) ? _enterCurved : const AlwaysStoppedAnimation(1.0),
-                ),
-              ),
-            ),
+            _layer(stack[i], top: i == topIndex, animation: (i == topIndex && i > 0) ? _enterCurved : null),
         if (_exitingWidget != null) IgnorePointer(child: _buildTransition(_exitingWidget!, _exitCurved)),
       ],
+    );
+  }
+
+  /// One screen. The key stays the same when a screen moves between the stack and the background,
+  /// so its state survives.
+  Widget _layer(NavigationObject entry, {required bool top, bool offstage = false, Animation<double>? animation}) {
+    return Offstage(
+      key: ObjectKey(entry),
+      offstage: offstage,
+      child: TickerMode(
+        enabled: top && !offstage,
+        child: IgnorePointer(
+          ignoring: !top,
+          child: _buildTransition(
+            RepaintBoundary(key: entry.repaintKey, child: entry.widget),
+            animation ?? const AlwaysStoppedAnimation(1.0),
+          ),
+        ),
+      ),
     );
   }
 }

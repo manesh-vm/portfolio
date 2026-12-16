@@ -7,7 +7,6 @@ import 'package:portfolio/main.dart';
 import 'package:portfolio/pages/mobile_ux/apps/gallery/captured_photos_provider.dart';
 import 'package:portfolio/pages/mobile_ux/apps/gallery/gallery_photo_preview_screen.dart';
 import 'package:portfolio/pages/mobile_ux/apps/gallery/widgets/photo_thumbnail_strip.dart';
-import 'package:portfolio/theme/app_colors.dart';
 
 Future<void> _pumpPreview(WidgetTester tester, {int count = 8, int initial = 0}) async {
   tester.view.physicalSize = const Size(400, 800);
@@ -100,13 +99,10 @@ void main() {
     final stripCenter = tester.getCenter(find.byType(PhotoThumbnailStrip)).dx;
     expect(tester.getCenter(_thumb(3)).dx, closeTo(stripCenter, 1));
 
-    BoxDecoration deco(int i) =>
-        tester
-                .widget<AnimatedContainer>(find.descendant(of: _thumb(i), matching: find.byType(AnimatedContainer)))
-                .decoration!
-            as BoxDecoration;
-    expect((deco(3).border! as Border).top.color, AppColors.accent);
-    expect((deco(2).border! as Border).top.color, isNot(AppColors.accent));
+    // The selected thumbnail is drawn larger than its neighbours.
+    double width(int i) =>
+        tester.getSize(find.descendant(of: _thumb(i), matching: find.byType(AnimatedContainer))).width;
+    expect(width(3), greaterThan(width(2)));
   });
 
   _test('delete asks for confirmation first', (tester) async {
@@ -115,7 +111,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Delete'));
     await _settle(tester);
-    expect(find.text('Delete photo?'), findsOneWidget);
+    expect(find.text('Delete this image?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await _settle(tester);
     expect(container.read(capturedPhotosProvider).length, 3);

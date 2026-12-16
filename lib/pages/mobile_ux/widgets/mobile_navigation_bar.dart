@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:portfolio/pages/mobile_ux/mobile_recent_apps_screen.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
 import 'package:portfolio/pages/mobile_ux/utils/mobile_metrics.dart';
 
@@ -17,29 +16,32 @@ class MobileNavigationBar extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: .spaceEvenly,
         children: [
-          IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
-            tooltip: 'Recent apps',
-            onPressed: () {
-              if (nav.currentScreen.widget is MobileRecentApps) {
-                nav.pop();
-              } else {
-                nav.push(const MobileRecentApps());
-              }
-            },
-            icon: const Icon(Icons.square_outlined, color: Colors.white70, size: 22),
+          Semantics(
+            button: true,
+            label: 'Recent apps',
+            child: IconButton(
+              style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
+              onPressed: nav.toggleRecents,
+              icon: const Icon(Icons.square_outlined, color: Colors.white70, size: 22),
+            ),
           ),
-          IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
-            tooltip: 'Home',
-            onPressed: nav.reset,
-            icon: const Icon(Icons.circle_outlined, color: Colors.white70, size: 22),
+          Semantics(
+            button: true,
+            label: 'Home',
+            child: IconButton(
+              style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
+              onPressed: nav.goHome,
+              icon: const Icon(Icons.circle_outlined, color: Colors.white70, size: 22),
+            ),
           ),
-          IconButton(
-            style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
-            tooltip: 'Back',
-            onPressed: nav.back,
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70, size: 22),
+          Semantics(
+            button: true,
+            label: 'Back',
+            child: IconButton(
+              style: IconButton.styleFrom(minimumSize: const Size(56, 36)),
+              onPressed: nav.back,
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70, size: 22),
+            ),
           ),
         ],
       ),

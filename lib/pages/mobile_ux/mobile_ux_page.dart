@@ -8,7 +8,6 @@ import 'package:portfolio/utils/app_firebase_analytics.dart';
 import 'package:portfolio/widgets/fade_in.dart';
 import 'package:portfolio/widgets/logo.dart';
 import 'package:portfolio/pages/web_ux/widgets/view_mode_button.dart';
-import 'package:portfolio/pages/web_ux/widgets/pastel_mesh.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 
@@ -66,7 +65,6 @@ class _MobileUxPageState extends ConsumerState<MobileUxPage> {
               ),
         body: Stack(
           children: [
-            const Positioned.fill(child: PastelMesh()),
             SafeArea(
               child: Column(
                 children: [

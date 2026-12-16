@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/portfolio_app.dart';
 import 'package:portfolio/pages/mobile_ux/state/mobile_nav_controller.dart';
+import 'package:portfolio/pages/mobile_ux/state/phone_app.dart';
 import 'package:portfolio/pages/mobile_ux/widgets/mobile_screen_host.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,10 @@ class _MobileFrameState extends ConsumerState<MobileFrame> {
 
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _autoOpenTimer = Timer(const Duration(seconds: 2), () {
-        if (mounted) ref.read(mobileNavProvider.notifier).push(const PortfolioApp(), keepAlive: true);
+        if (!mounted) return;
+        final nav = ref.read(mobileNavProvider.notifier);
+        // Only when nothing else has been opened yet.
+        if (ref.read(mobileNavProvider).length == 1) nav.launchApp(PhoneApp.portfolio, const PortfolioApp());
       });
     });
   }

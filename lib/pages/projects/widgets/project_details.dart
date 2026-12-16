@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:portfolio/data/models/models.dart';
 import 'package:portfolio/pages/projects/widgets/skill_chip.dart';
 import 'package:portfolio/pages/projects/widgets/store_button.dart';
-import 'package:portfolio/pages/web_ux/widgets/glass_card.dart';
 import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/utils/breakpoints.dart';
 import 'package:portfolio/widgets/screenshot_gallery/screenshot_gallery.dart';
@@ -17,6 +16,17 @@ class ProjectDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = context.isMobile;
+    // Same visible space above and below every divider, on every screen size.
+    const gap = 24.0;
+    // On wide screens the Screenshots heading row also holds the 38px scroll
+    // buttons (measured in the browser), which centre the 19px
+    // heading (line height 1.15) lower in the row. Pull the content up by
+    // that offset so its text sits `gap` below the divider like the others.
+    const navButtonHeight = 38.0;
+    const headingHeight = 19 * 1.15;
+    const navOffset = (navButtonHeight - headingHeight) / 2;
+    // The gallery shows scroll buttons only on wide screens with 2+ screenshots.
+    final hasScrollButtons = !phone && project.screenshots.length > 1;
     final tags = [
       for (final MapEntry(key: label, value: chips) in project.tags.entries)
         if (chips.isNotEmpty) (label, chips),
@@ -24,17 +34,20 @@ class ProjectDetails extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
       children: [
         _Hero(project: project, phone: phone),
+        const SizedBox(height: gap),
         if (project.screenshots.isNotEmpty)
-          GlassCard(
-            padding: EdgeInsets.all(phone ? 18 : 28),
+          _Section(
+            gap: gap,
+            top: hasScrollButtons ? gap - navOffset : gap,
+            // The gallery already keeps room below the thumbnails for their shadow.
+            bottom: 0,
             child: ProjectScreenshotsSection(screenshots: project.screenshots, projectTitle: project.title),
           ),
         if (tags.isNotEmpty)
-          GlassCard(
-            padding: EdgeInsets.all(phone ? 20 : 28),
+          _Section(
+            gap: gap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -48,8 +61,8 @@ class ProjectDetails extends StatelessWidget {
             ),
           ),
         if (project.links.isNotEmpty)
-          GlassCard(
-            padding: EdgeInsets.all(phone ? 20 : 28),
+          _Section(
+            gap: gap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -68,6 +81,31 @@ class ProjectDetails extends StatelessWidget {
   }
 }
 
+/// A plain page section: a hairline on top, then content with [top] above
+/// and [bottom] below it (both default to [gap]), so spacing around each divider
+/// is symmetric.
+class _Section extends StatelessWidget {
+  const _Section({required this.gap, required this.child, this.top, this.bottom});
+
+  final double gap;
+  final double? top;
+  final double? bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: WebColors.hairline)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(top: top ?? gap, bottom: bottom ?? gap),
+        child: child,
+      ),
+    );
+  }
+}
+
 class _Hero extends StatelessWidget {
   const _Hero({required this.project, required this.phone});
 
@@ -80,29 +118,22 @@ class _Hero extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(WebStyle.pillRadius)),
-          child: Text(project.platform, style: WebStyle.mono(size: 12, color: WebColors.accentDark)),
-        ),
-        const SizedBox(height: 14),
         Semantics(
           header: true,
           child: Text(project.title, style: WebStyle.display(size: phone ? 32 : 48)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          project.platform,
+          style: const TextStyle(fontSize: 15, color: WebColors.muted, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 14),
         Text(project.description, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: phone ? 16 : 18)),
       ],
     );
 
-    return GlassCard(
-      padding: EdgeInsets.all(phone ? 22 : 40),
-      radius: 36,
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFE3E6FF), Color(0xFFF1EEFF), Color(0xFFD9F4EC)],
-      ),
+    return Padding(
+      padding: EdgeInsets.only(top: phone ? 4 : 12),
       child: phone
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [icon, const SizedBox(height: 20), text])
           : Row(
@@ -131,7 +162,6 @@ class _ProjectIcon extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(size * 0.26),
         border: Border.all(color: WebColors.hairline),
-        boxShadow: WebStyle.shadow(lifted: true),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.25),

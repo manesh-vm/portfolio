@@ -22,13 +22,8 @@ class PortfolioExperienceView extends ConsumerWidget {
           // Summary sits on the gradient header.
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(MobileTheme.radiusCard),
-                border: Border.all(color: WebColors.hairline),
-              ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

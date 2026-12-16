@@ -81,17 +81,21 @@ class _PortfolioSkillsViewState extends ConsumerState<PortfolioSkillsView> {
                 );
               },
             ),
-            const SizedBox(height: 8),
-            _PageIndicator(
-              count: projects.length,
-              index: _currentProjectIndex,
-              onTap: (i) => _pageController.animateToPage(
-                i,
-                duration: const Duration(milliseconds: 380),
-                curve: MobileTheme.emphasized,
+            // The card keeps 24px below it for its shadow; pull the dots up into
+            // that space (the shadow tail is faint) and give the height back below.
+            Transform.translate(
+              offset: const Offset(0, -12),
+              child: _PageIndicator(
+                count: projects.length,
+                index: _currentProjectIndex,
+                onTap: (i) => _pageController.animateToPage(
+                  i,
+                  duration: const Duration(milliseconds: 380),
+                  curve: MobileTheme.emphasized,
+                ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text('Technical Expertise', style: titleStyle),

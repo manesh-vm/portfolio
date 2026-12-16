@@ -135,6 +135,7 @@ class _Body extends StatelessWidget {
         mainAxisAlignment: fill ? MainAxisAlignment.start : MainAxisAlignment.center,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 decoration: BoxDecoration(
@@ -154,20 +155,23 @@ class _Body extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(
-                  color: WebColors.surfaceTint,
-                  borderRadius: BorderRadius.circular(WebStyle.pillRadius),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(project.title, style: WebStyle.display(size: featured ? 28 : 21)),
+                    const SizedBox(height: 2),
+                    Text(
+                      project.platform,
+                      style: const TextStyle(fontSize: 14, color: WebColors.muted, fontWeight: FontWeight.w500),
+                    ),
+                  ],
                 ),
-                child: Text(project.platform, style: WebStyle.mono(size: 12, color: WebColors.accentDark)),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text(project.title, style: WebStyle.display(size: featured ? 28 : 21)),
-          const SizedBox(height: 8),
           Text(
             project.description,
             maxLines: featured ? 6 : 4,
@@ -183,7 +187,7 @@ class _Body extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final e in project.links) _StoreIcon(assetIcon: e.assetIcon, tooltip: e.store, link: e.link),
+                    for (final e in project.links) _StoreIcon(assetIcon: e.assetIcon, label: e.store, link: e.link),
                   ],
                 ),
               ),
@@ -206,10 +210,12 @@ class _Body extends StatelessWidget {
 }
 
 class _StoreIcon extends StatelessWidget {
-  const _StoreIcon({this.assetIcon, required this.tooltip, required this.link});
+  const _StoreIcon({this.assetIcon, required this.label, required this.link});
 
   final String? assetIcon;
-  final String tooltip;
+
+  /// Spoken by screen readers only; no visible tooltip.
+  final String label;
   final String link;
 
   @override
@@ -217,15 +223,17 @@ class _StoreIcon extends StatelessWidget {
     return Material(
       color: WebColors.surfaceTint.withValues(alpha: 0.6),
       shape: const CircleBorder(),
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: () => CoreUtilsUrl.launch(link),
-        icon: assetIcon != null
-            ? ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.asset(assetIcon!, height: 20, width: 20, excludeFromSemantics: true),
-              )
-            : const Icon(Icons.language_rounded, size: 20, color: WebColors.ink),
+      child: Semantics(
+        label: label,
+        child: IconButton(
+          onPressed: () => CoreUtilsUrl.launch(link),
+          icon: assetIcon != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Image.asset(assetIcon!, height: 20, width: 20, excludeFromSemantics: true),
+                )
+              : const Icon(Icons.language_rounded, size: 20, color: WebColors.ink),
+        ),
       ),
     );
   }

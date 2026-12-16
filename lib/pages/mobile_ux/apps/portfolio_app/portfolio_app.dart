@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:portfolio/theme/web_style.dart';
 import 'package:portfolio/pages/mobile_ux/utils/status_bar_style.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:portfolio/pages/mobile_ux/apps/portfolio_app/widgets/floating_nav_bar.dart';
@@ -133,40 +132,24 @@ class _PortfolioAppState extends ConsumerState<PortfolioApp> {
   }
 }
 
-/// Pale indigo gradient with two soft tonal blobs behind the header.
+/// Very pale indigo gradient behind the header.
 class _HeaderBackground extends StatelessWidget {
   const _HeaderBackground();
 
   @override
   Widget build(BuildContext context) {
-    return Positioned.fill(
+    return const Positioned.fill(
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [MobileTheme.headerDark, MobileTheme.headerLight],
           ),
         ),
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Positioned(top: -50, right: -40, child: _blob(180, WebColors.accent, 0.16)),
-            Positioned(top: 120, left: -70, child: _blob(160, WebColors.mint, 0.18)),
-          ],
-        ),
       ),
     );
   }
-
-  Widget _blob(double size, Color color, double alpha) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: color.withValues(alpha: alpha),
-    ),
-  );
 }
 
 /// Keeps a tab's state (scroll position, expanded cards, carousel page) alive
