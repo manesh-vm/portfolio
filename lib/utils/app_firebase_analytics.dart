@@ -15,6 +15,10 @@ abstract final class AppFirebaseAnalytics {
 
   static Future<bool>? _ready;
 
+  /// True in debug builds, or when the page is opened with `?debug_analytics=1`.
+  /// Events then carry `debug_mode`, so they show up in GA4 DebugView on the live site.
+  static final bool debugMode = kDebugMode || Uri.base.queryParameters['debug_analytics'] == '1';
+
   /// Starts Firebase once; later calls return the same future.
   /// Completes with `false` if Firebase could not be initialised.
   static Future<bool> initialize() => _ready ??= _initialize();
@@ -26,6 +30,7 @@ abstract final class AppFirebaseAnalytics {
         await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);
         log('${Uri.base.host} - analytics disabled');
       }
+      if (debugMode) log('analytics debug mode on');
       return true;
     } catch (e) {
       log('Firebase init error: $e');
@@ -41,7 +46,7 @@ abstract final class AppFirebaseAnalytics {
     try {
       await FirebaseAnalytics.instance.logEvent(
         name: name,
-        parameters: {...parameters, if (kDebugMode) 'debug_mode': 1},
+        parameters: {...parameters, if (debugMode) 'debug_mode': 1},
       );
     } catch (e) {
       log('FirebaseAnalytics log error: $e');
@@ -53,7 +58,7 @@ abstract final class AppFirebaseAnalytics {
     try {
       await FirebaseAnalytics.instance.logEvent(
         name: 'page_view',
-        parameters: {'page_title': screen, 'page_location': Uri.base.toString(), if (kDebugMode) 'debug_mode': 1},
+        parameters: {'page_title': screen, 'page_location': Uri.base.toString(), if (debugMode) 'debug_mode': 1},
       );
     } catch (e) {
       log('FirebaseAnalytics log error: $e');
